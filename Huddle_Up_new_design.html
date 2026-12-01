@@ -1,0 +1,1844 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1d4f7a">
+<title>Huddle Up! — เบียดกันไว้!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Itim&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;width:100%;overflow:hidden;position:fixed;overscroll-behavior:none}
+:root{
+  --navy:#0f2c47;--navy2:#1d4466;--ink:#15324c;--ink2:#56718a;
+  --ice:#eaf7fd;--ice2:#cfeaf6;--ice3:#9fcde3;--sea:#1b6f96;
+  --coral:#ff6a3d;--coral2:#e8491f;--coral3:#a9330f;
+  --gold:#ffc53d;--gold2:#e2950b;--flag:#ff4757;--mint:#2bb77a;
+  --disp:'Lilita One','Itim',sans-serif;--thai:'Itim','Prompt',sans-serif;
+}
+body{font-family:'Prompt',-apple-system,'Segoe UI',sans-serif;color:var(--ink);font-size:15px;line-height:1.35;-webkit-font-smoothing:antialiased;
+  background:linear-gradient(180deg,#123c63 0%,#2f6c9e 22%,#79b5da 42%,#cfe7f1 55%,#ffe0cc 61%,#ffd2bb 64%)}
+/* ================= SCENE ================= */
+#scene{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+#msun{position:absolute;left:62%;top:52%;width:22vmin;height:22vmin;max-width:170px;max-height:170px;border-radius:50%;
+  background:radial-gradient(circle at 50% 45%,#fff8ec,#ffd9b8 60%,#ffc6a3);transform:translate(-50%,-50%);opacity:.9}
+#glaciers{position:absolute;left:0;right:0;top:44%;width:100%;height:20%}
+#sea{position:absolute;left:0;right:0;top:62%;bottom:0;
+  background:linear-gradient(180deg,#5fb2d6 0%,#2f86b0 30%,#1a5f87 70%,#103f61 100%)}
+#sea::before{content:"";position:absolute;inset:0;opacity:.35;
+  background:repeating-linear-gradient(180deg,transparent 0 14px,rgba(255,255,255,.35) 14px 15px,transparent 15px 34px);
+  -webkit-mask:linear-gradient(180deg,#000,transparent 80%);mask:linear-gradient(180deg,#000,transparent 80%);animation:wave 9s linear infinite}
+@keyframes wave{to{background-position:0 34px}}
+.floe{position:absolute;animation:floeDrift linear infinite}
+.floe svg{display:block;width:100%;animation:bob 4s ease-in-out infinite}
+.f1{top:66%;width:16vw;max-width:150px;left:-20vw;animation-duration:70s}
+.f2{top:74%;width:22vw;max-width:210px;left:-30vw;animation-duration:95s;animation-delay:-40s}
+.f3{top:84%;width:12vw;max-width:110px;left:-15vw;animation-duration:60s;animation-delay:-22s}
+@keyframes floeDrift{to{transform:translateX(140vw)}}
+.snow{position:absolute;left:0;right:0;top:-420px;height:calc(100% + 840px);
+  background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(1.6px 1.6px at 90px 120px,#fff,transparent),
+  radial-gradient(2.4px 2.4px at 160px 70px,rgba(255,255,255,.9),transparent),radial-gradient(1.4px 1.4px at 200px 170px,#fff,transparent);
+  background-size:220px 200px;animation:snow 16s linear infinite;opacity:.75}
+.snow.s2{background-size:300px 260px;animation-duration:26s;opacity:.45;filter:blur(.6px)}
+@keyframes snow{to{transform:translateY(400px)}}
+.snow.s2{animation-name:snow2}@keyframes snow2{to{transform:translateY(520px)}}
+#shelf{position:absolute;left:-2%;right:-2%;bottom:-1px;width:104%;height:11%}
+/* ================= ERROR ================= */
+#errPanel{position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#b3120f;color:#fff;font-size:11.5px;padding:8px 40px 8px 10px;max-height:38vh;overflow:auto;display:none;font-family:ui-monospace,Menlo,Consolas,monospace;box-shadow:0 -6px 18px rgba(0,0,0,.4)}
+#errPanel.on{display:block}#errPanel b{display:block;font-size:12.5px;margin-bottom:3px}
+#errClose{position:absolute;top:5px;right:6px;background:#fff;color:#b3120f;border:0;border-radius:6px;width:26px;height:26px;font-weight:800;cursor:pointer}
+/* ================= SHELL ================= */
+#app{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;padding:max(6px,env(safe-area-inset-top)) 8px max(6px,env(safe-area-inset-bottom)) 8px}
+#hud{flex:0 0 auto;display:flex;align-items:center;gap:6px;min-height:44px;padding:2px 2px 4px}
+.brand{display:flex;align-items:center;gap:6px;color:#fff}
+.brand .pg{width:30px;height:36px}
+.brand b{display:block;font-family:var(--disp);font-weight:400;font-size:16px;letter-spacing:.5px;line-height:1;text-shadow:0 2px 0 var(--navy)}
+.brand small{display:block;font-family:var(--thai);font-size:12px;opacity:.9;line-height:1.1}
+body[data-screen="s-home"] .brand{visibility:hidden}
+.spacer{flex:1 1 auto}
+.chip{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;color:var(--ink);white-space:nowrap;
+  background:rgba(255,255,255,.86);border:1px solid #fff;box-shadow:0 3px 0 rgba(15,44,71,.18),0 6px 14px rgba(8,30,55,.18);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.chip.code{cursor:pointer;letter-spacing:2px;font-weight:700;background:linear-gradient(180deg,#fff,#dff2fb)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 2px rgba(43,183,122,.25)}
+.dot.mid{background:#ffb020}.dot.bad{background:var(--flag)}
+.ibtn{width:36px;height:36px;flex:0 0 auto;border:1px solid #fff;border-radius:12px;cursor:pointer;display:grid;place-items:center;font-size:16px;
+  background:linear-gradient(180deg,#fff,#dbeff8);box-shadow:0 3px 0 #8fbfd7,0 6px 12px rgba(8,30,55,.22);transition:transform .1s}
+.ibtn:active{transform:translateY(2px);box-shadow:0 1px 0 #8fbfd7}
+.ibtn.offb{opacity:.55;filter:grayscale(.8)}
+#screens{position:relative;flex:1 1 auto;min-height:0}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;min-height:0}
+.screen.show{display:flex;animation:scr .35s ease both}
+@keyframes scr{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.center{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:4px}
+/* ================= LOGO ================= */
+.logo{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:min(1vh,6px)}
+.lg{position:relative;isolation:isolate;display:inline-block;font-family:var(--disp);font-weight:400;line-height:1;letter-spacing:1px;white-space:nowrap;font-size:min(14vw,9vh,92px)}
+.lg>span{position:relative;z-index:1;background-image:linear-gradient(180deg,#ffffff 0%,#f2fbff 45%,#b9e3f5 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.lg::before,.lg::after{content:attr(data-t);position:absolute;left:0;top:0;width:100%;z-index:-1}
+.lg::after{-webkit-text-stroke:.16em var(--navy);color:var(--navy);-webkit-text-fill-color:var(--navy);text-shadow:0 .08em 0 #071a2c}
+.lg::before{-webkit-text-stroke:.3em #fff;color:#fff;-webkit-text-fill-color:#fff;filter:drop-shadow(0 .1em .08em rgba(5,25,45,.4))}
+.ribbon{position:relative;margin-top:min(1vh,6px);padding:min(.8vh,6px) 28px;font-family:var(--thai);font-size:min(7vw,4.4vh,34px);color:#fff;line-height:1.15;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.13) 0 2px,transparent 2px 9px),linear-gradient(180deg,#ff8a5c,var(--coral) 50%,var(--coral2));
+  border-radius:12px;box-shadow:0 5px 0 var(--coral3),0 12px 20px rgba(80,20,0,.3);text-shadow:0 2px 0 rgba(120,30,0,.45);transform:rotate(-2deg)}
+.ribbon::before,.ribbon::after{content:"";position:absolute;top:18%;width:20px;height:64%;background:repeating-linear-gradient(180deg,var(--coral2) 0 4px,#ff8a5c 4px 7px);border-radius:3px}
+.ribbon::before{left:-14px}.ribbon::after{right:-14px}
+.tagline{margin-top:min(1.2vh,8px);font-size:min(3.5vw,2.1vh,15px);font-weight:500;color:#fff;text-shadow:0 1px 3px rgba(5,25,45,.6)}
+/* ================= HOME ================= */
+.home{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;width:100%;max-width:560px;margin:0 auto;gap:min(1.2vh,8px)}
+.hero{flex:1 1 auto;min-height:60px;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.hero>svg{height:100%;width:100%;max-height:300px;overflow:visible;filter:drop-shadow(0 14px 16px rgba(5,30,55,.35))}
+.bobA{animation:bob 4.2s ease-in-out infinite}
+.bobB{animation:bobTilt 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 80%}
+.jump{animation:jump 4.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center;opacity:0}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes bobTilt{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-3px) rotate(2deg)}}
+@keyframes jump{0%,55%{opacity:0;transform:translate(0,0) rotate(-40deg)}60%{opacity:1}75%{transform:translate(-26px,-46px) rotate(0)}92%{opacity:1;transform:translate(-52px,0) rotate(40deg)}100%{opacity:0;transform:translate(-52px,6px) rotate(40deg)}}
+.modes{flex:0 0 auto;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode{position:relative;display:flex;align-items:center;gap:10px;text-align:left;border:0;cursor:pointer;font-family:inherit;color:var(--ink);
+  padding:min(1.6vh,12px) 12px;border-radius:20px;background:linear-gradient(180deg,#ffffff 0%,#eaf7fd 55%,#d4ecf7 100%);
+  box-shadow:inset 0 2px 0 #fff,inset 0 -3px 0 rgba(120,180,210,.35),0 7px 0 #8fc0d8,0 16px 24px rgba(5,30,55,.3);transition:transform .12s,box-shadow .12s}
+.mode:hover{transform:translateY(-2px)}
+.mode:active{transform:translateY(5px);box-shadow:inset 0 2px 0 #fff,0 2px 0 #8fc0d8,0 6px 12px rgba(5,30,55,.3)}
+.mode .mi{flex:0 0 auto;width:min(12vw,6.5vh,52px);height:min(12vw,6.5vh,52px);border-radius:15px;display:grid;place-items:center;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),inset 0 3px 0 rgba(255,255,255,.35),0 4px 8px rgba(0,0,0,.18)}
+.mode .mi svg{width:62%;height:62%}
+.mode b{display:block;font-family:var(--thai);font-weight:400;font-size:min(4.6vw,2.6vh,20px);line-height:1.1}
+.mode small{display:block;font-size:min(3vw,1.6vh,12px);color:var(--ink2);line-height:1.2;margin-top:2px}
+.m-solo .mi{background:linear-gradient(160deg,#5fd0b0,#1f9e86)}
+.m-online .mi{background:linear-gradient(160deg,#ff9a6e,var(--coral2))}
+.minirow{flex:0 0 auto;width:100%;display:flex;gap:8px}
+.namebar{flex:0 0 auto;width:100%;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;border-radius:18px;
+  background:rgba(255,255,255,.78);border:1px solid #fff;box-shadow:0 10px 22px rgba(5,30,55,.25);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.namebar label{font-family:var(--thai);font-size:16px;white-space:nowrap;color:var(--navy2)}
+.namebar input{flex:1;min-width:0;border:2px solid var(--ice2);border-radius:13px;padding:9px 12px;font-family:inherit;font-size:16px;background:#fff;color:var(--ink);outline:none}
+.namebar input:focus{border-color:var(--coral);box-shadow:0 0 0 3px rgba(255,106,61,.2)}
+/* ================= PANELS / BUTTONS ================= */
+.panel{position:relative;width:100%;max-width:460px;border-radius:26px;padding:18px 16px 14px;
+  background:linear-gradient(180deg,rgba(255,255,255,.93),rgba(234,247,253,.9));border:1px solid #fff;
+  box-shadow:inset 0 2px 0 #fff,0 8px 0 rgba(143,192,216,.85),0 24px 44px rgba(5,30,55,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.peek{position:absolute;top:-40px;right:22px;width:46px;height:54px;animation:bob 2.8s ease-in-out infinite}
+.peek .pg{width:100%;height:100%}
+.h1{font-family:var(--thai);font-size:clamp(28px,8vw,42px);color:#fff;text-align:center;line-height:1.1;text-shadow:0 3px 0 var(--navy),0 8px 18px rgba(5,25,45,.45)}
+.sub{text-align:center;font-size:13px;font-weight:500;color:#fff;text-shadow:0 1px 3px rgba(5,25,45,.6)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;cursor:pointer;margin-top:10px;border-radius:16px;padding:12px 14px;
+  font-family:inherit;font-size:16px;font-weight:600;color:#fff;background:linear-gradient(180deg,#ff906a,var(--coral) 55%,var(--coral2));
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 5px 0 var(--coral3),0 10px 18px rgba(120,30,0,.28);text-shadow:0 1px 0 rgba(100,20,0,.3);transition:transform .08s,box-shadow .08s,filter .15s}
+.btn:hover{filter:brightness(1.05)}
+.btn:active{transform:translateY(4px);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 1px 0 var(--coral3)}
+.btn.teal{background:linear-gradient(180deg,#6edcc0,#25a98e 55%,#1a8a74);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 5px 0 #0f6152,0 10px 18px rgba(0,60,50,.25)}
+.btn.teal:active{box-shadow:0 1px 0 #0f6152}
+.btn.ice{color:var(--ink);text-shadow:none;background:linear-gradient(180deg,#fff,#e3f3fa 60%,#cfe8f4);box-shadow:inset 0 2px 0 #fff,0 5px 0 #8fc0d8,0 10px 16px rgba(5,30,55,.18)}
+.btn.ice:active{box-shadow:0 1px 0 #8fc0d8}
+.btn.sm{font-size:14px;padding:9px 12px;border-radius:13px;margin-top:8px}
+.btn[disabled]{opacity:.45;pointer-events:none;filter:grayscale(.5)}
+.row{display:flex;gap:8px;align-items:center}.row>.btn{margin-top:0}
+label.fl{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin:10px 0 4px 2px}
+input.f{width:100%;border:2px solid var(--ice2);border-radius:14px;padding:11px 12px;font-family:inherit;font-size:16px;background:#fff;color:var(--ink);outline:none;box-shadow:inset 0 2px 5px rgba(15,44,71,.06)}
+input.f:focus{border-color:var(--coral);box-shadow:0 0 0 4px rgba(255,106,61,.18)}
+input.code{text-transform:uppercase;letter-spacing:9px;text-align:center;font-weight:700;font-size:22px}
+input.masked{-webkit-text-security:disc}
+.hint{font-size:12px;color:var(--ink2);text-align:center;margin-top:8px;line-height:1.45}
+.seg{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.seg button{border:2px solid var(--ice2);background:#fff;border-radius:12px;padding:7px 12px;font-family:inherit;font-weight:600;font-size:14px;cursor:pointer;color:var(--ink2);transition:transform .1s}
+.seg button:active{transform:scale(.94)}
+.seg button.on{background:linear-gradient(180deg,#ff906a,var(--coral2));color:#fff;border-color:transparent;box-shadow:0 3px 0 var(--coral3)}
+/* ================= LOBBY ================= */
+.codeTiles{display:flex;gap:min(2vw,8px);justify-content:center}
+.codeTiles span{width:min(14vw,62px);height:min(16vw,70px);display:grid;place-items:center;font-family:var(--disp);font-size:min(9vw,40px);color:var(--navy);border-radius:14px;
+  background:linear-gradient(180deg,#fff,#dff2fb 60%,#c5e5f3);box-shadow:inset 0 2px 0 #fff,0 6px 0 #86b9d3,0 14px 22px rgba(5,30,55,.3);animation:tileIn .4s cubic-bezier(.2,1.3,.4,1) both}
+.codeTiles span:nth-child(2){animation-delay:.05s}.codeTiles span:nth-child(3){animation-delay:.1s}.codeTiles span:nth-child(4){animation-delay:.15s}.codeTiles span:nth-child(5){animation-delay:.2s}
+@keyframes tileIn{from{opacity:0;transform:translateY(-14px) rotate(-8deg)}to{opacity:1;transform:none}}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px;max-height:30vh;overflow:auto;margin-top:10px;padding:2px}
+.lp{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 3px;border-radius:14px;background:#fff;box-shadow:0 3px 0 var(--ice2);font-size:11px;font-weight:600;min-width:0;animation:tileIn .35s ease both}
+.lp .pg{width:34px;height:40px}
+.lp span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ================= GAME ================= */
+#s-game{gap:6px}
+#colony{flex:0 0 auto;min-height:0;display:flex;flex-direction:column}
+#colHead{display:none}
+#playerStrip{display:grid;gap:6px;padding:2px 2px 8px;max-height:27vh;overflow-y:auto;grid-template-columns:repeat(auto-fit,minmax(74px,1fr))}
+#playerStrip.small{grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:5px}
+#playerStrip.tiny{grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:4px}
+.pl{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 4px 6px;border-radius:16px;min-width:0;
+  background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(228,244,251,.94));border:1px solid #fff;box-shadow:0 4px 0 #9fcde3,0 8px 16px rgba(5,30,55,.2);transition:transform .2s}
+.pl .av{position:relative;width:40px;height:46px;flex:0 0 auto}
+.pl .av .pg{width:100%;height:100%}
+.pl .inf{width:100%;min-width:0;text-align:center}
+.pl .nm{font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+.pl .bar{height:5px;margin:3px 6px 2px;border-radius:5px;background:rgba(15,44,71,.12);overflow:hidden}
+.pl .bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#ffe07a,#ffb21a);transition:width .7s cubic-bezier(.2,1.2,.4,1)}
+.pl .fs{display:flex;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:700;line-height:1}
+.pl .fs small{font-weight:500;opacity:.5}
+.fi{width:15px;height:10px;flex:0 0 auto}
+.pl .tick{position:absolute;top:4px;right:4px;width:12px;height:12px;border-radius:50%;background:#d3e1ea;box-shadow:0 0 0 2px #fff}
+.pl .tick.ok{background:var(--mint)}
+.pl .tick.ok::after{content:"";position:absolute;left:3.5px;top:1.5px;width:3px;height:6px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.pl .bt{position:absolute;top:3px;left:5px;font-size:10px;opacity:.75}
+.pl .flagb{position:absolute;right:-8px;bottom:-2px;width:20px;height:20px}
+.pl.me{border:2px solid var(--coral);box-shadow:0 4px 0 #f2a283,0 8px 16px rgba(5,30,55,.2)}
+.pl.lone{background:linear-gradient(180deg,#fff3f0,#ffd6cd);box-shadow:0 4px 0 #ff8f80,0 8px 16px rgba(170,30,20,.25);animation:adrift 3.2s ease-in-out infinite}
+@keyframes adrift{0%,100%{transform:rotate(-1.5deg) translateY(0)}50%{transform:rotate(1.5deg) translateY(-2px)}}
+.pl.off{opacity:.42;filter:grayscale(.8)}
+.pl.gain{animation:gain .8s cubic-bezier(.2,1.3,.4,1)}
+@keyframes gain{0%{transform:scale(1)}35%{transform:scale(1.15) translateY(-4px)}100%{transform:scale(1)}}
+#playerStrip.small .pl .av{width:32px;height:37px}
+#playerStrip.tiny .pl{flex-direction:row;padding:4px 6px;gap:5px;border-radius:12px}
+#playerStrip.tiny .pl .av{width:22px;height:26px}
+#playerStrip.tiny .pl .inf{text-align:left}
+#playerStrip.tiny .pl .bar{display:none}
+#playerStrip.tiny .pl .fs{justify-content:flex-start;font-size:10.5px}
+#playerStrip.tiny .pl .nm{font-size:10px}
+#playerStrip.tiny .pl .flagb{width:14px;height:14px;right:-5px}
+#playerStrip.tiny .pl .tick{top:50%;margin-top:-6px;right:5px}
+#stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px}
+.qcard{flex:0 0 auto;position:relative;margin-top:12px;border-radius:24px;padding:20px 16px 14px;text-align:center;
+  background:linear-gradient(180deg,#ffffff 0%,#f1fafe 55%,#ddf0f8 100%);border:1px solid #fff;
+  box-shadow:inset 0 3px 0 #fff,inset 0 -4px 0 rgba(143,192,216,.35),0 8px 0 #8fc0d8,0 22px 36px rgba(5,30,55,.32)}
+.qcard::after{content:"";position:absolute;left:14px;right:14px;top:7px;height:10px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,.9),transparent);pointer-events:none}
+.qtag{position:absolute;top:-13px;left:16px;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:600;color:#fff;background:linear-gradient(180deg,#ff906a,var(--coral2));box-shadow:0 3px 0 var(--coral3)}
+#timerChip{position:absolute;top:-13px;right:16px;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:700;color:var(--navy);background:linear-gradient(180deg,#fff,#dff2fb);box-shadow:0 3px 0 #8fc0d8}
+#timerChip.warn{color:#fff;background:linear-gradient(180deg,#ff7a85,var(--flag));box-shadow:0 3px 0 #a3101c;animation:pulse .8s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.qgoal{font-size:11.5px;font-weight:600;color:var(--ink2);display:flex;align-items:center;justify-content:center;gap:4px}
+.qtext{font-family:var(--thai);font-size:clamp(20px,5.6vw,34px);line-height:1.25;margin-top:4px;color:var(--navy)}
+.qpeek{position:absolute;bottom:-6px;right:-8px;width:44px;height:52px;transform:rotate(8deg)}
+.qpeek .pg{width:100%;height:100%}
+.stagebox{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.answerbox{border-radius:24px;padding:14px;background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(234,247,253,.92));border:1px solid #fff;
+  box-shadow:inset 0 2px 0 #fff,0 7px 0 rgba(143,192,216,.9),0 18px 30px rgba(5,30,55,.3);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.secret{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:600;color:var(--navy2);margin-bottom:8px}
+.secret svg{width:16px;height:16px}
+#answerInput{font-size:20px;text-align:center;font-weight:600;padding:13px}
+.waitbox{text-align:center}
+.waitpg{width:86px;height:100px;margin:0 auto}
+.waitpg .pg{width:100%;height:100%;animation:waddle .9s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes waddle{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) translateY(-3px)}}
+.wt{font-family:var(--thai);font-size:22px;color:#fff;text-shadow:0 2px 0 var(--navy),0 4px 12px rgba(5,25,45,.5)}
+.ws{font-size:13px;font-weight:500;color:#fff;text-shadow:0 1px 3px rgba(5,25,45,.7)}
+.myans{display:inline-block;margin-top:8px;padding:7px 18px;border-radius:14px;font-size:16px;font-weight:600;color:var(--navy);max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  background:#fff;box-shadow:0 4px 0 var(--ice3),0 8px 14px rgba(5,30,55,.2)}
+.pills{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:10px;max-height:15vh;overflow:auto}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.75);color:var(--ink2)}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.pill.ok{background:#fff;color:var(--ink)}
+#revealBox{flex:1 1 auto;min-height:0;display:none;flex-direction:column;gap:8px}
+#revealGrid{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;justify-content:center;padding:4px 2px}
+.grp{position:relative;flex:1 1 130px;max-width:100%;border-radius:18px;padding:9px 10px 10px;background:linear-gradient(180deg,#fff,#eaf6fb);border:1px solid #fff;
+  box-shadow:0 5px 0 #a9d2e6,0 10px 18px rgba(5,30,55,.22);animation:grpIn .5s cubic-bezier(.2,1.3,.4,1) both;transition:transform .35s,box-shadow .35s,background .35s}
+@keyframes grpIn{0%{opacity:0;transform:translateY(22px) scale(.7)}100%{opacity:1;transform:none}}
+.grp .gh{display:flex;align-items:center;gap:6px}
+.grp .ga{flex:1;min-width:0;font-family:var(--thai);font-size:18px;line-height:1.15;color:var(--navy);word-break:break-word}
+.grp .gc{flex:0 0 auto;min-width:30px;height:26px;padding:0 7px;border-radius:999px;display:grid;place-items:center;font-weight:700;font-size:13px;background:var(--ice2);color:var(--navy2)}
+.grp .gm{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}
+.mc{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:600;padding:2px 7px 2px 3px;border-radius:999px;background:rgba(15,44,71,.06);max-width:100%}
+.mc i{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.mc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grp .tag{display:none;margin-top:7px;font-size:12px;font-weight:700;align-items:center;gap:5px}
+.grp.maj{flex-basis:100%}
+.grp.maj.lit{background:linear-gradient(180deg,#fffaea,#ffe9a8);box-shadow:0 5px 0 var(--gold2),0 14px 26px rgba(170,110,0,.35);transform:scale(1.015)}
+.grp.maj.lit .gc{background:var(--gold);color:#5a3a00}
+.grp.maj.lit .tag{display:flex;color:#8a5600}
+.grp.lone.lit{background:linear-gradient(180deg,#fff1ee,#ffcfc5);box-shadow:0 5px 0 #e0392e,0 14px 24px rgba(170,30,20,.32);animation:adrift 3s ease-in-out infinite}
+.grp.lone.lit .gc{background:var(--flag);color:#fff}
+.grp.lone.lit .tag{display:flex;color:#b3121f}
+.grp.dim{opacity:.72}
+.tag svg{width:18px;height:14px}
+#revealSummary{flex:0 0 auto;text-align:center;font-size:13.5px;font-weight:600;padding:8px 10px;border-radius:16px;opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s;
+  background:rgba(255,255,255,.92);box-shadow:0 4px 0 var(--ice3),0 10px 18px rgba(5,30,55,.2)}
+#revealSummary.show{opacity:1;transform:none}
+#revealSummary .big{color:#a06400}#revealSummary .lo{color:#c41d2b}
+.bottombar{flex:0 0 auto;display:flex;gap:6px}
+.bottombar .btn{margin-top:0}
+.bottombar .wait{width:100%;text-align:center;font-size:13px;font-weight:600;color:var(--ink2);padding:9px;border-radius:14px;background:rgba(255,255,255,.88)}
+/* ================= WIN ================= */
+#winWrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:4px;text-align:center}
+.winArt{width:min(52vw,28vh,220px);height:min(52vw,28vh,220px);position:relative}
+.winArt .pg{width:100%;height:100%;animation:winHop 1s ease-in-out infinite;transform-origin:50% 95%}
+@keyframes winHop{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-14px) rotate(4deg)}}
+.winname{font-family:var(--thai);font-size:clamp(30px,9vw,50px);line-height:1.1;color:#fff;text-shadow:0 3px 0 var(--coral3),0 0 0 #fff,0 8px 20px rgba(5,25,45,.5)}
+.standing{width:100%;max-width:420px;max-height:26vh;overflow:auto;display:flex;flex-direction:column;gap:5px;padding:2px}
+.srow{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:14px;font-size:13.5px;font-weight:600;background:rgba(255,255,255,.93);box-shadow:0 3px 0 var(--ice3)}
+.srow .rk{width:22px;text-align:center;font-weight:700;color:var(--ink2)}
+.srow .pg{width:22px;height:26px}
+.srow .sc{margin-left:auto;display:flex;align-items:center;gap:4px;font-weight:700}
+.srow.first{background:linear-gradient(180deg,#fffaea,#ffe9a8);box-shadow:0 3px 0 var(--gold2)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.conf{position:absolute;top:0;font-size:18px;animation:fall linear forwards}
+@keyframes fall{0%{transform:translateY(-10vh) rotate(0)}100%{transform:translateY(112vh) rotate(540deg)}}
+/* ================= MISC ================= */
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:400;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:92%;max-width:420px}
+.toast{background:rgba(12,36,60,.94);color:#fff;font-size:13px;font-weight:500;padding:9px 16px;border-radius:999px;box-shadow:0 10px 24px rgba(0,0,0,.35);animation:tin .3s ease both;text-align:center}
+@keyframes tin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.rulebox{font-size:13.5px;line-height:1.6;max-height:56vh;overflow:auto;text-align:left;padding-right:4px}
+.rulebox h3{font-family:var(--thai);font-weight:400;font-size:18px;color:var(--coral2);margin:10px 0 2px}
+.rulebox h3:first-child{margin-top:0}
+.rulebox li{margin:0 0 4px 18px}
+.pg{overflow:visible;display:block}
+.pg .wl{transform-box:fill-box;transform-origin:80% 10%}
+.pg .wr{transform-box:fill-box;transform-origin:20% 10%}
+.flap .wl{animation:flapL .6s ease-in-out infinite}.flap .wr{animation:flapR .6s ease-in-out infinite}
+@keyframes flapL{50%{transform:rotate(22deg)}}@keyframes flapR{50%{transform:rotate(-22deg)}}
+.pg .ey{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+/* ================= RESPONSIVE ================= */
+@media(max-height:640px){
+  .qtext{font-size:clamp(17px,4.6vw,24px)}
+  .qcard{padding:16px 12px 10px}
+  #playerStrip{max-height:23vh}
+  .waitpg{width:60px;height:70px}
+  .btn{padding:10px;font-size:15px}
+  .grp .ga{font-size:16px}
+}
+@media(min-width:900px) and (min-aspect-ratio:5/4){
+  #s-game.show{display:grid;grid-template-columns:minmax(250px,300px) 1fr;gap:16px;padding:4px 8px}
+  #colony{min-height:0;border-radius:24px;padding:12px 10px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.8);box-shadow:0 18px 36px rgba(5,30,55,.28);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  #colHead{display:flex;align-items:center;justify-content:space-between;font-family:var(--thai);font-size:20px;color:var(--navy);padding:0 4px 8px}
+  #colHead small{font-family:'Prompt';font-size:12px;color:var(--ink2)}
+  #playerStrip,#playerStrip.small,#playerStrip.tiny{flex:1 1 auto;max-height:none;grid-template-columns:1fr;align-content:start;gap:6px}
+  #playerStrip.tiny{grid-template-columns:1fr 1fr}
+  #playerStrip .pl{flex-direction:row;gap:10px;padding:6px 26px 6px 8px}
+  #playerStrip .pl .av{width:38px;height:44px}
+  #playerStrip .pl .inf{text-align:left}
+  #playerStrip .pl .bar{display:block;margin:3px 0}
+  #playerStrip .pl .fs{justify-content:flex-start}
+  #playerStrip .pl .tick{top:50%;margin-top:-6px;right:8px}
+  #playerStrip.tiny .pl{padding:4px 22px 4px 6px;gap:6px}
+  #playerStrip.tiny .pl .av{width:26px;height:30px}
+  #stage{max-width:820px;width:100%;margin:0 auto}
+  .qcard{padding:26px 24px 20px}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:0s!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body data-screen="s-home">
+
+<!-- ================= SCENE ================= -->
+<div id="scene" aria-hidden="true">
+  <div id="msun"></div>
+  <svg id="glaciers" viewBox="0 0 1200 200" preserveAspectRatio="none">
+    <path d="M0 200 L0 120 L90 60 L150 95 L240 30 L330 100 L420 70 L520 120 L600 50 L690 105 L790 40 L880 95 L980 65 L1080 110 L1200 55 L1200 200Z" fill="#cfe6f2"/>
+    <path d="M240 30 L270 52 L255 50 L240 62 L226 52 Z M600 50 L628 72 L612 70 L600 80 L588 70 Z M790 40 L822 64 L805 62 L790 74 L776 62 Z M1200 55 L1170 78 L1185 76 L1200 86Z" fill="#fff"/>
+    <path d="M0 200 L0 150 L120 110 L210 140 L320 100 L430 145 L540 115 L650 150 L760 112 L870 148 L980 118 L1090 150 L1200 120 L1200 200Z" fill="#a9d2e6"/>
+    <path d="M0 200 L0 178 L1200 172 L1200 200Z" fill="#8fc3dc"/>
+  </svg>
+  <div id="sea"></div>
+  <div class="floe f1"><svg viewBox="0 0 120 40"><path d="M6 14 L22 6 L96 5 L114 14 L106 24 L12 25Z" fill="#f6fcff"/><path d="M12 25 L106 24 L100 34 L18 35Z" fill="#8ec7e0"/></svg></div>
+  <div class="floe f2"><svg viewBox="0 0 120 40"><path d="M4 16 L30 6 L84 4 L116 15 L108 26 L10 26Z" fill="#f6fcff"/><path d="M10 26 L108 26 L102 36 L16 36Z" fill="#8ec7e0"/></svg></div>
+  <div class="floe f3"><svg viewBox="0 0 120 40"><path d="M10 14 L30 6 L90 6 L110 14 L100 24 L16 24Z" fill="#f6fcff"/><path d="M16 24 L100 24 L94 32 L22 32Z" fill="#8ec7e0"/></svg></div>
+  <div class="snow"></div><div class="snow s2"></div>
+  <svg id="shelf" viewBox="0 0 1200 120" preserveAspectRatio="none">
+    <path d="M0 40 Q120 18 260 34 T560 30 T880 36 T1200 26 L1200 120 L0 120Z" fill="#f4fbff"/>
+    <path d="M0 40 Q120 18 260 34 T560 30 T880 36 T1200 26" fill="none" stroke="#fff" stroke-width="5"/>
+    <path d="M0 70 Q300 58 600 72 T1200 66 L1200 120 L0 120Z" fill="#d9eef8"/>
+  </svg>
+</div>
+
+<div id="errPanel"><button id="errClose" type="button">✕</button><b>⚠️ พบข้อผิดพลาด (Runtime Error)</b><div id="errBody"></div></div>
+
+<!-- ================= APP ================= -->
+<div id="app">
+  <div id="hud">
+    <div class="brand"><span id="brandPg"></span><span><b>Huddle Up!</b><small>เบียดกันไว้!</small></span></div>
+    <div class="spacer"></div>
+    <div class="chip code" id="codeChip" style="display:none" title="แตะเพื่อคัดลอกลิงก์">🔑 <b id="codeText">-----</b></div>
+    <div class="chip" id="roundChip" style="display:none">รอบ <b id="roundText">1</b></div>
+    <div class="chip" id="pingChip" style="display:none"><span class="dot" id="pingDot"></span><b id="pingText">--</b></div>
+    <button class="ibtn" id="btnMusic" type="button" title="เพลงประกอบ">🎵</button>
+    <button class="ibtn" id="btnSfx" type="button" title="เสียงเอฟเฟกต์">🔊</button>
+    <button class="ibtn" id="btnHome" type="button" title="กลับหน้าแรก">🏠</button>
+  </div>
+
+  <div id="screens">
+
+    <!-- HOME -->
+    <section class="screen show" id="s-home">
+      <div class="home">
+        <div class="logo">
+          <div class="lg" data-t="HUDDLE UP!"><span>HUDDLE UP!</span></div>
+          <div class="ribbon">เบียดกันไว้!</div>
+          <div class="tagline">ตอบให้ตรงกับฝูง แล้วจะอุ่นไปด้วยกัน 🐧</div>
+        </div>
+        <div class="hero" id="hero"></div>
+        <div class="modes">
+          <button class="mode m-solo" id="btnSoloMode" type="button">
+            <span class="mi"><svg viewBox="0 0 48 48" fill="#fff"><rect x="10" y="14" width="28" height="24" rx="8"/><circle cx="19" cy="25" r="3.4" fill="#1f9e86"/><circle cx="29" cy="25" r="3.4" fill="#1f9e86"/><rect x="18" y="31" width="12" height="3" rx="1.5" fill="#1f9e86"/><rect x="22.5" y="5" width="3" height="9" rx="1.5"/><circle cx="24" cy="5" r="3"/><rect x="4" y="21" width="5" height="10" rx="2.5"/><rect x="39" y="21" width="5" height="10" rx="2.5"/></svg></span>
+            <span><b>เล่นกับบอท</b><small>เล่นคนเดียว 4–20 คน</small></span>
+          </button>
+          <button class="mode m-online" id="btnOnlineMode" type="button">
+            <span class="mi"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"><circle cx="24" cy="24" r="16"/><ellipse cx="24" cy="24" rx="7" ry="16"/><path d="M9 18h30M9 30h30"/></svg></span>
+            <span><b>เล่นออนไลน์</b><small>สร้าง/เข้าห้องด้วยรหัส</small></span>
+          </button>
+        </div>
+        <div class="minirow">
+          <button class="btn ice sm" id="btnRules" type="button" style="margin-top:0">📖 วิธีเล่น</button>
+          <button class="btn ice sm" id="btnTips" type="button" style="margin-top:0">💡 เคล็ดลับ</button>
+        </div>
+        <div class="namebar">
+          <label for="nameInput">ชื่อของคุณ</label>
+          <input id="nameInput" maxlength="12" placeholder="ใส่ชื่อเล่น" autocomplete="off">
+        </div>
+      </div>
+    </section>
+
+    <!-- SOLO -->
+    <section class="screen" id="s-solo">
+      <div class="center">
+        <div class="h1">เล่นกับบอท</div>
+        <div class="panel">
+          <div class="peek"></div>
+          <label class="fl">จำนวนผู้เล่นทั้งหมด (รวมคุณ)</label>
+          <div class="seg" id="segCount"></div>
+          <div class="hint" id="soloInfo">คุณ 1 คน + บอท 5 ตัว</div>
+          <label class="fl">นิสัยของฝูงบอท</label>
+          <div class="seg" id="segLevel">
+            <button type="button" data-lv="0">ฝูงซ่า</button>
+            <button type="button" data-lv="1" class="on">ปกติ</button>
+            <button type="button" data-lv="2">ฝูงเหนียวแน่น</button>
+          </div>
+          <button class="btn" id="btnSoloStart" type="button">🐧 เริ่มเกม</button>
+          <button class="btn ice sm" data-back="s-home" type="button">← กลับ</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ONLINE -->
+    <section class="screen" id="s-online">
+      <div class="center">
+        <div class="h1">เล่นออนไลน์</div>
+        <div class="panel">
+          <div class="peek"></div>
+          <label class="fl" style="margin-top:0">ชื่อของคุณ</label>
+          <input class="f" id="nameInput2" maxlength="12" placeholder="ใส่ชื่อเล่น" autocomplete="off">
+          <button class="btn teal" id="btnCreate" type="button">🧊 สร้างห้องใหม่ (เป็นโฮสต์)</button>
+          <label class="fl" style="margin-top:14px">มีรหัสห้องแล้ว? ใส่รหัส 5 ตัว</label>
+          <input class="f code" id="roomInput" maxlength="5" placeholder="ABCDE" autocomplete="off" autocapitalize="characters">
+          <button class="btn" id="btnJoin" type="button">🚪 เข้าร่วมห้อง</button>
+          <button class="btn ice sm" data-back="s-home" type="button">← กลับ</button>
+          <div class="hint" id="netHint">เชื่อมต่อแบบ P2P • รองรับ 4–20 คน<br>หลุดแล้วเข้าใหม่ได้ด้วย “ชื่อเดิม + รหัสเดิม”</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOBBY -->
+    <section class="screen" id="s-lobby">
+      <div class="center" style="justify-content:flex-start;padding-top:8px">
+        <div class="sub">รหัสห้อง — ให้เพื่อนพิมพ์รหัสนี้</div>
+        <div class="codeTiles" id="lobbyCode"></div>
+        <div class="row" style="width:100%;max-width:460px">
+          <button class="btn ice sm" id="btnCopy" type="button" style="flex:1;margin-top:4px">📋 คัดลอกลิงก์</button>
+          <button class="btn ice sm" id="btnShare" type="button" style="flex:1;margin-top:4px">📤 แชร์</button>
+        </div>
+        <div class="panel" style="margin-top:30px">
+          <div class="peek"></div>
+          <div class="row"><b id="lobbyCount" style="font-size:14px">ผู้เล่น 1/20</b><div class="spacer"></div><span class="chip" id="lobbyRole">โฮสต์</span></div>
+          <div class="plist" id="lobbyList"></div>
+          <div id="hostTools" style="display:none">
+            <div class="row" style="margin-top:8px">
+              <button class="btn ice sm" id="btnAddBot" type="button" style="flex:1;margin-top:0">➕ เพิ่มบอท</button>
+              <button class="btn ice sm" id="btnDelBot" type="button" style="flex:1;margin-top:0">➖ ลบบอท</button>
+            </div>
+            <button class="btn" id="btnStartGame" type="button">🐧 เริ่มเกม</button>
+          </div>
+          <div id="guestWait" class="hint" style="display:none">⏳ รอโฮสต์กดเริ่มเกม...</div>
+          <button class="btn ice sm" id="btnLeaveLobby" type="button">← ออกจากห้อง</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME -->
+    <section class="screen" id="s-game">
+      <div id="colony">
+        <div id="colHead"><span>ฝูงของเรา</span><small id="colCount"></small></div>
+        <div id="playerStrip"></div>
+      </div>
+      <div id="stage">
+        <div class="qcard">
+          <div class="qtag" id="qTag">รอบที่ 1</div>
+          <div id="timerChip" style="display:none">⏱ 75</div>
+          <div class="qgoal" id="qGoal">เป้าหมาย 8 ปลา</div>
+          <div class="qtext" id="qText">กำลังโหลดคำถาม...</div>
+          <div class="qpeek" id="qPeek"></div>
+        </div>
+        <div class="stagebox">
+          <div class="answerbox" id="answerBox" style="display:none">
+            <div class="secret"><svg viewBox="0 0 24 24" fill="#1d4466"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#1d4466" stroke-width="2.4"/></svg>คำตอบลับ — ไม่มีใครเห็นจนกว่าจะเปิดพร้อมกัน</div>
+            <input class="f" id="answerInput" maxlength="28" placeholder="พิมพ์คำตอบสั้น ๆ" autocomplete="off" enterkeyhint="send">
+            <div class="row" style="margin-top:10px">
+              <button class="btn ice sm" id="btnMask" type="button" style="flex:0 0 54px;margin-top:0">👁️</button>
+              <button class="btn" id="btnSubmit" type="button" style="flex:1;margin-top:0">ส่งเข้าฝูง 🐧</button>
+            </div>
+            <div class="hint" style="margin-top:6px">ตอบสิ่งที่ “คนส่วนใหญ่” น่าจะตอบ ไม่ใช่คำตอบที่ถูกที่สุด</div>
+          </div>
+          <div class="waitbox" id="waitBox" style="display:none">
+            <div class="waitpg" id="waitPg"></div>
+            <div class="wt">ส่งคำตอบแล้ว!</div>
+            <div class="ws" id="waitSub">รอเพื่อน ๆ ...</div>
+            <div class="myans" id="myAnsShow">—</div>
+            <div class="pills" id="subList"></div>
+          </div>
+          <div id="revealBox">
+            <div id="revealGrid"></div>
+            <div id="revealSummary"></div>
+          </div>
+        </div>
+        <div class="bottombar" id="bottomBar"></div>
+      </div>
+    </section>
+
+    <!-- WIN -->
+    <section class="screen" id="s-win">
+      <div id="winWrap">
+        <div class="sub">🎉 ราชาแห่งฝูงคือ 🎉</div>
+        <div class="winArt" id="winArt"></div>
+        <div class="winname" id="winName">-</div>
+        <div class="sub" id="winSub">เก็บปลาครบ 8 ตัว และไม่ได้ติดแพน้ำแข็ง!</div>
+        <div class="standing" id="standing"></div>
+        <div class="row" style="width:100%;max-width:420px">
+          <button class="btn" id="btnAgain" type="button" style="flex:1">🔁 เล่นอีกครั้ง</button>
+          <button class="btn ice" id="btnWinHome" type="button" style="flex:1">🏠 หน้าแรก</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RULES -->
+    <section class="screen" id="s-rules">
+      <div class="center">
+        <div class="h1">วิธีเล่น</div>
+        <div class="panel">
+          <div class="peek"></div>
+          <div class="rulebox">
+            <h3>🎯 เป้าหมาย</h3>
+            <div>ไม่ต้องหาคำตอบที่ “ถูก” แต่ต้องตอบให้ “ตรงกับคนส่วนใหญ่” แล้วเก็บ 🐟 ปลาให้ครบ 8 ตัวก่อนใคร</div>
+            <h3>🔄 แต่ละรอบ</h3>
+            <ul>
+              <li>อ่านคำถามบนจอ</li>
+              <li>ทุกคนพิมพ์คำตอบแบบลับ ไม่มีใครเห็นจนกว่าจะส่งครบ</li>
+              <li>เปิดคำตอบพร้อมกัน แล้วจัดเป็น “ฝูง” ตามคำตอบที่เหมือนกัน</li>
+              <li>ฝูงที่ใหญ่ที่สุด (มีฝูงเดียว) = เสียงส่วนใหญ่ ทุกคนในฝูงได้ปลาคนละ 1 ตัว</li>
+              <li>ถ้ามีคนตอบแหวกอยู่ “คนเดียว” คนนั้นต้องรับ 🚩 แพน้ำแข็งเดียวดาย</li>
+              <li>ถ้าตอบแหวกหลายคน ไม่มีใครรับแพน้ำแข็ง</li>
+              <li>ถ้าฝูงใหญ่สุดมีขนาดเท่ากัน = ไม่มีเสียงส่วนใหญ่ รอบนั้นไม่มีใครได้อะไรเลย</li>
+            </ul>
+            <h3>🚩 แพน้ำแข็งเดียวดาย</h3>
+            <div>คนที่ติดแพยังเก็บปลาได้ตามปกติ แต่ “ชนะไม่ได้” จนกว่าจะมีคนอื่นตอบแหวกคนเดียวแล้วรับแพไปแทน</div>
+            <h3>👑 การชนะ</h3>
+            <div>คนแรกที่มีปลาครบ 8 ตัวและไม่ได้ติดแพ คือผู้ชนะ — ถ้าถึงพร้อมกันหลายคน เล่นต่อจนกว่าจะมีคนนำเพียงคนเดียว</div>
+          </div>
+          <button class="btn ice sm" data-back="s-home" type="button">← กลับ</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TIPS -->
+    <section class="screen" id="s-tips">
+      <div class="center">
+        <div class="h1">เคล็ดลับเข้าฝูง</div>
+        <div class="panel">
+          <div class="peek"></div>
+          <div class="rulebox">
+            <h3>✂️ ตอบสั้น ๆ คำเดียว</h3>
+            <div>ยิ่งสั้นยิ่งมีโอกาสตรงกับเพื่อน เช่น “หมา” ดีกว่า “หมาพันธุ์ไทย”</div>
+            <h3>⚡ คำแรกที่ผุดขึ้นมา</h3>
+            <div>คิดว่า “คนทั่วไป” จะตอบอะไร ไม่ใช่คำตอบเท่หรือแปลกใหม่</div>
+            <h3>✍️ สะกดให้เหมือนคนอื่น</h3>
+            <div>ระบบไม่สนเว้นวรรค ตัวพิมพ์เล็ก/ใหญ่ คำลงท้าย “ครับ/ค่ะ” และเลขไทยกับเลขอารบิกนับเป็นตัวเดียวกัน (๗ = 7)</div>
+            <h3>🚩 ระวังแพน้ำแข็ง</h3>
+            <div>ถ้าตอบแหวกคนเดียว จะติดแพและชนะไม่ได้จนกว่าจะส่งต่อให้คนอื่น</div>
+            <h3>👀 อ่านใจฝูง</h3>
+            <div>สังเกตว่าเพื่อน ๆ ชอบตอบแนวไหน แล้วตอบตามแนวนั้นในรอบต่อไป</div>
+          </div>
+          <button class="btn ice sm" data-back="s-home" type="button">← กลับ</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<div id="confetti"></div>
+<div id="toasts"></div>
+
+<script>
+/* ===== early error trap ===== */
+(function(){
+  var p=document.getElementById('errPanel'),b=document.getElementById('errBody'),n=0;
+  window.__gameErr=function(msg){try{n++;if(n>12)return;var d=document.createElement('div');d.textContent='• '+msg;b.appendChild(d);p.classList.add('on');}catch(e){}};
+  window.addEventListener('error',function(e){
+    if(e&&e.target&&e.target.tagName==='SCRIPT')return;
+    window.__gameErr((e.message||'error')+'  @'+String(e.filename||'').split('/').pop()+':'+(e.lineno||0));
+  },true);
+  window.addEventListener('unhandledrejection',function(e){var r=e.reason;window.__gameErr('Promise: '+((r&&(r.message||r.type))||r));});
+  document.getElementById('errClose').addEventListener('click',function(){p.classList.remove('on');b.innerHTML='';n=0;});
+})();
+</script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" onerror="window.__peerCdnFail=1"></script>
+<script>
+(function(){
+'use strict';
+
+/* ================= 1. UTIL ================= */
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function norm(s){
+  return String(s==null?'':s).trim().toLowerCase()
+    .replace(/[\u0E50-\u0E59]/g,function(c){return String(c.charCodeAt(0)-0x0E50);})
+    .replace(/[\s\u00A0]+/g,'')
+    .replace(/[.!?,\-_"'`~()\[\]{}]/g,'')
+    .replace(/ๆ+$/,'')
+    .replace(/(ครับ|ค่ะ|คะ|จ้า)$/,'');
+}
+function rnd(a){return a[Math.floor(Math.random()*a.length)];}
+function clamp(v,a,b){return v<a?a:(v>b?b:v);}
+function toast(msg,ms){try{var t=document.createElement('div');t.className='toast';t.textContent=msg;$('toasts').appendChild(t);setTimeout(function(){try{t.remove();}catch(e){}},ms||2600);}catch(e){}}
+function safe(fn){return function(){try{return fn.apply(this,arguments);}catch(e){window.__gameErr(e.message||String(e));}};}
+function isShown(id){var el=$(id);return !!(el&&el.classList.contains('show'));}
+
+/* ================= 2. ARTWORK (original penguin characters) ================= */
+var SCARF=['#ff6a3d','#2bb7a0','#ffc53d','#7a6cf0','#ff5c8a','#36a3ff','#8bd14a','#ff9f1c','#b05cf0','#18c1d6',
+           '#f2545b','#5dd39e','#e8a33d','#4f7cff','#ff7ab8','#3ccf6e','#c9a227','#9b6bff','#00a6a6','#ff8566'];
+var FISH='<svg class="fi" viewBox="0 0 24 16"><path d="M7 8 L1 3 L2 8 L1 13Z" fill="#ffb21a" stroke="#c98500" stroke-width="1" stroke-linejoin="round"/><path d="M6 8 Q12 1 19 4 Q23 6 23 8 Q23 10 19 12 Q12 15 6 8Z" fill="#ffc53d" stroke="#c98500" stroke-width="1.1"/><circle cx="18.5" cy="7" r="1.2" fill="#3a2600"/><path d="M11 5 Q13 8 11 11" fill="none" stroke="#e29a00" stroke-width="1"/></svg>';
+var FLAG='<svg viewBox="0 0 24 24"><path d="M2 18 L6 15 L19 15 L23 18 L19 22 L6 22Z" fill="#f4fbff" stroke="#7fb8d4" stroke-width="1.4"/><line x1="17" y1="16" x2="17" y2="2.5" stroke="#6b4b2e" stroke-width="1.8" stroke-linecap="round"/><path d="M17 2.5 L23.5 5.5 L17 8.5Z" fill="#ff4757"/></svg>';
+
+function peng(col,o){
+  o=o||{};
+  var mood=o.mood||'idle',D='#1f3350',D2='#152740',E='#141b28';
+  var s='<svg class="pg'+(o.cls?' '+o.cls:'')+'" viewBox="0 0 100 118" xmlns="http://www.w3.org/2000/svg"'+(o.attrs||'')+'>';
+  if(o.floe){
+    s+='<path d="M6 104 L18 97 L84 96 L95 104 L88 112 L14 113 Z" fill="#f4fbff" stroke="#8fc3dd" stroke-width="2" stroke-linejoin="round"/>'+
+       '<path d="M14 113 L88 112 L83 117 L20 117Z" fill="#9fd0e6"/>'+
+       '<line x1="87" y1="99" x2="87" y2="64" stroke="#6b4b2e" stroke-width="2.6" stroke-linecap="round"/><path d="M87 64 L100 69.5 L87 75Z" fill="#ff4757"/>';
+  }else s+='<ellipse cx="50" cy="107" rx="27" ry="5" fill="rgba(10,40,70,.22)"/>';
+  s+='<ellipse cx="39" cy="101" rx="10" ry="4.6" fill="#ff9b37" stroke="#e0761a" stroke-width="1"/><ellipse cx="61" cy="101" rx="10" ry="4.6" fill="#ff9b37" stroke="#e0761a" stroke-width="1"/>'+
+     '<ellipse cx="50" cy="62" rx="29" ry="40" fill="'+D+'"/>'+
+     '<ellipse cx="50" cy="70" rx="20" ry="29" fill="#fbfdff"/>'+
+     '<ellipse cx="57" cy="84" rx="10" ry="12" fill="#dcebf4" opacity=".7"/>'+
+     '<path d="M50 52 C36 54,30 44,32 36 C34 28,44 27,50 33 C56 27,66 28,68 36 C70 44,64 54,50 52 Z" fill="#fbfdff"/>'+
+     '<ellipse cx="39" cy="27" rx="9" ry="4.5" fill="#fff" opacity=".18"/>'+
+     '<path class="wl" d="M24 50 C12 62,10 80,18 91 C25 84,29 70,28 56 Z" fill="'+D2+'"/>'+
+     '<path class="wr" d="M76 50 C88 62,90 80,82 91 C75 84,71 70,72 56 Z" fill="'+D2+'"/>'+
+     '<ellipse cx="36.5" cy="45" rx="4" ry="2.4" fill="#ffa3b5" opacity=".85"/><ellipse cx="63.5" cy="45" rx="4" ry="2.4" fill="#ffa3b5" opacity=".85"/>';
+  if(mood==='happy'){
+    s+='<path d="M38.5 40 Q42 35 45.5 40 M54.5 40 Q58 35 61.5 40" fill="none" stroke="'+E+'" stroke-width="2.6" stroke-linecap="round"/>';
+  }else if(mood==='wink'){
+    s+='<circle cx="42" cy="39" r="3.6" fill="'+E+'"/><circle cx="43.2" cy="37.8" r="1.2" fill="#fff"/><path d="M54.5 40 Q58 35 61.5 40" fill="none" stroke="'+E+'" stroke-width="2.6" stroke-linecap="round"/>';
+  }else{
+    s+='<g class="ey"><circle cx="42" cy="39" r="3.6" fill="'+E+'"/><circle cx="58" cy="39" r="3.6" fill="'+E+'"/><circle cx="43.2" cy="37.8" r="1.2" fill="#fff"/><circle cx="59.2" cy="37.8" r="1.2" fill="#fff"/></g>';
+    if(mood==='sad')s+='<path d="M37.5 33.5 L45 35.5 M62.5 33.5 L55 35.5" stroke="'+E+'" stroke-width="2" stroke-linecap="round"/><path d="M37 44 Q35.5 47.5 37 49 Q38.5 47.5 37 44Z" fill="#7cc8f0"/>';
+  }
+  s+='<path d="M44.5 44 Q50 41 55.5 44 Q50 51 44.5 44 Z" fill="#ffa53a" stroke="#e5781a" stroke-width="1.2" stroke-linejoin="round"/>'+
+     '<path d="M27 55 Q50 64 73 55 L73 63 Q50 72 27 63 Z" fill="'+col+'"/>'+
+     '<path d="M27 61 Q50 70 73 61 L73 63 Q50 72 27 63Z" fill="rgba(0,0,0,.18)"/>'+
+     '<path d="M58 63 L66 85 L57 85 L53 66 Z" fill="'+col+'"/>'+
+     '<path d="M30 58.5 Q50 66.5 70 58.5" fill="none" stroke="#fff" stroke-width="1.6" opacity=".5" stroke-dasharray="3 3"/>'+
+     '<path d="M57.5 81 L65.5 81 M56.5 77 L64 77" stroke="#fff" stroke-width="1.4" opacity=".55"/>';
+  if(o.crown){
+    s+='<path d="M34 22 L36 5 L44 14 L50 1 L56 14 L64 5 L66 22 Z" fill="#ffc53d" stroke="#c98500" stroke-width="1.8" stroke-linejoin="round"/>'+
+       '<rect x="33" y="19" width="34" height="5" rx="2" fill="#ffb21a" stroke="#c98500" stroke-width="1.4"/><circle cx="50" cy="2" r="2.4" fill="#ff4757"/>';
+  }
+  return s+'</svg>';
+}
+function heroSVG(){
+  var pos=function(x,y,h){var w=Math.round(h*100/118);return ' x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"';};
+  return '<svg viewBox="0 0 410 252" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">'+
+    '<ellipse cx="170" cy="240" rx="150" ry="8" fill="rgba(5,30,55,.25)"/>'+
+    '<g class="bobA">'+
+      '<path d="M40 224 Q170 234 296 222 L288 240 Q170 250 52 242Z" fill="#8ec7e0"/>'+
+      '<path d="M28 200 Q60 189 110 191 L250 189 Q290 191 304 204 L296 222 Q170 233 40 224 Z" fill="#f7fcff" stroke="#cde8f4" stroke-width="3"/>'+
+      '<path d="M52 199 Q120 192 210 193" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>'+
+      '<path d="M120 214 L150 209 M220 212 L262 208" stroke="#d6ecf6" stroke-width="3" stroke-linecap="round"/>'+
+      peng(SCARF[2],{attrs:pos(58,108,94)})+
+      peng(SCARF[5],{attrs:pos(204,108,94),mood:'happy'})+
+      peng(SCARF[0],{attrs:pos(118,86,122),mood:'wink',cls:'flap'})+
+    '</g>'+
+    '<g class="bobB">'+
+      '<path d="M312 229 L386 227 L380 239 L318 240Z" fill="#8ec7e0"/>'+
+      '<path d="M306 213 L322 206 L376 206 L392 215 L386 227 L312 229Z" fill="#f7fcff" stroke="#cde8f4" stroke-width="2.5"/>'+
+      '<line x1="383" y1="212" x2="383" y2="168" stroke="#6b4b2e" stroke-width="3" stroke-linecap="round"/><path d="M383 168 L404 176 L383 184Z" fill="#ff4757"/>'+
+      peng(SCARF[6],{attrs:pos(318,144,72),mood:'sad'})+
+    '</g>'+
+    '<g class="jump"><path d="M280 234 L274 229 L275 234 L274 239Z M279 234 Q285 227 292 230 Q296 232 296 234 Q296 236 292 238 Q285 241 279 234Z" fill="#ffc53d" stroke="#c98500" stroke-width="1"/></g>'+
+    '<path d="M0 246 Q40 240 80 246 T160 246 T240 246 T320 246 T410 246" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2.5"/>'+
+  '</svg>';
+}
+
+/* ================= 3. AUDIO (WebAudio music-box, no files) ================= */
+var AU={
+  ctx:null,musicOn:true,sfxOn:true,master:null,musicGain:null,timer:null,step:0,noiseBuf:null,
+  init:function(){
+    if(this.ctx)return;
+    try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+      this.ctx=new AC();this.master=this.ctx.createGain();this.master.gain.value=0.85;this.master.connect(this.ctx.destination);
+      this.musicGain=this.ctx.createGain();this.musicGain.gain.value=0.0001;this.musicGain.connect(this.master);
+    }catch(e){this.ctx=null;}
+  },
+  resume:function(){try{if(this.ctx&&this.ctx.state==='suspended')this.ctx.resume();}catch(e){}},
+  tone:function(f,t0,dur,type,vol,dest){
+    if(!this.ctx)return;
+    try{var o=this.ctx.createOscillator(),g=this.ctx.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t0);
+      g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(Math.max(0.0002,vol||0.2),t0+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);o.connect(g);g.connect(dest||this.master);o.start(t0);o.stop(t0+dur+0.05);}catch(e){}
+  },
+  bell:function(f,t0,dur,vol,dest){this.tone(f,t0,dur,'sine',vol,dest);this.tone(f*2,t0,dur*0.6,'sine',vol*0.3,dest);this.tone(f*3.01,t0,dur*0.35,'sine',vol*0.1,dest);},
+  slide:function(f1,f2,dur,type,vol){
+    if(!this.ctx)return;
+    try{var t0=this.ctx.currentTime,o=this.ctx.createOscillator(),g=this.ctx.createGain();o.type=type||'sine';
+      o.frequency.setValueAtTime(f1,t0);o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t0+dur);
+      g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(vol||0.15,t0+0.03);g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+      o.connect(g);g.connect(this.master);o.start(t0);o.stop(t0+dur+0.05);}catch(e){}
+  },
+  crack:function(vol){
+    if(!this.ctx)return;
+    try{
+      var c=this.ctx;
+      if(!this.noiseBuf){var len=Math.floor(c.sampleRate*0.4),b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);this.noiseBuf=b;}
+      var src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
+      src.buffer=this.noiseBuf;f.type='highpass';f.frequency.value=1400;g.gain.value=vol||0.35;
+      src.connect(f);f.connect(g);g.connect(this.master);src.start();
+    }catch(e){}
+  },
+  sfx:function(kind){
+    if(!this.sfxOn||!this.ctx)return;
+    this.resume();
+    var t=this.ctx.currentTime,i;
+    try{
+      if(kind==='tap')this.tone(980,t,0.05,'sine',0.08);
+      else if(kind==='submit'){this.slide(480,1100,0.14,'sine',0.18);this.bell(1318,t+0.1,0.35,0.1);}
+      else if(kind==='reveal'){var sc=[784,988,1175,1568,1976];for(i=0;i<sc.length;i++)this.bell(sc[i],t+i*0.06,0.5,0.1);}
+      else if(kind==='score'){this.bell(1046,t,0.4,0.16);this.bell(1318,t+0.08,0.4,0.14);this.bell(1568,t+0.16,0.6,0.14);}
+      else if(kind==='lone'){this.crack(0.3);this.slide(820,330,0.22,'square',0.06);var self=this;setTimeout(function(){try{self.slide(760,300,0.25,'square',0.05);}catch(e){}},230);}
+      else if(kind==='none'){this.bell(523,t,0.3,0.12);this.bell(392,t+0.14,0.5,0.11);}
+      else if(kind==='win'){var m=[523,659,784,1046,784,1046,1318,1568];for(i=0;i<m.length;i++)this.bell(m[i],t+i*0.12,0.6,0.16);this.tone(261,t,1.4,'triangle',0.12);}
+      else if(kind==='join'){this.bell(880,t,0.3,0.12);this.bell(1175,t+0.08,0.4,0.11);}
+    }catch(e){}
+  },
+  MEL:[0,null,4,7,null,4, 5,null,9,7,null,4, 2,null,5,9,null,7, 4,null,2,0,null,null,
+       7,null,9,12,null,9, 7,null,4,5,null,4, 2,null,4,5,null,2, 0,null,null,null,null,null],
+  BASS:[0,5,7,0,0,5,7,0],
+  startMusic:function(){
+    var self=this;if(!this.ctx||this.timer||!this.musicOn)return;
+    try{this.musicGain.gain.setTargetAtTime(0.13,this.ctx.currentTime,0.6);}catch(e){}
+    this.step=0;
+    this.timer=setInterval(function(){
+      if(!self.ctx||!self.musicOn)return;
+      try{
+        var t=self.ctx.currentTime+0.02,s=self.step,n=self.MEL[s%self.MEL.length];
+        if(n!==null)self.bell(523.25*Math.pow(2,n/12),t,0.7,0.12,self.musicGain);
+        var bar=Math.floor(s/6)%self.BASS.length,beat=s%6,root=130.81*Math.pow(2,self.BASS[bar]/12);
+        if(beat===0)self.tone(root,t,0.5,'triangle',0.16,self.musicGain);
+        else if(beat===2||beat===4)self.tone(root*1.5*2,t,0.18,'sine',0.05,self.musicGain);
+        self.step++;
+      }catch(e){}
+    },210);
+  },
+  stopMusic:function(){
+    try{if(this.musicGain&&this.ctx)this.musicGain.gain.setTargetAtTime(0.0001,this.ctx.currentTime,0.2);}catch(e){}
+    if(this.timer){clearInterval(this.timer);this.timer=null;}
+  }
+};
+function sfx(k){try{AU.sfx(k);}catch(e){}}
+function syncAudioBtns(){
+  $('btnMusic').classList.toggle('offb',!AU.musicOn);
+  $('btnSfx').classList.toggle('offb',!AU.sfxOn);
+  $('btnSfx').textContent=AU.sfxOn?'🔊':'🔇';
+}
+
+/* ================= 4. QUESTION BANK (first option = most popular) ================= */
+var QRAW=[
+"ผลไม้ที่นึกถึงเป็นอย่างแรก?|มะม่วง|กล้วย|ทุเรียน|ส้ม|แตงโม",
+"เมนูไข่ที่ทำง่ายที่สุด?|ไข่เจียว|ไข่ดาว|ไข่ต้ม|ไข่ตุ๋น|ไข่กระทะ",
+"ของที่ซื้อบ่อยสุดในร้านสะดวกซื้อ?|น้ำเปล่า|ขนม|กาแฟ|มาม่า|ไส้กรอก",
+"รสบะหมี่กึ่งสำเร็จรูปยอดฮิต?|ต้มยำกุ้ง|หมูสับ|ต้มยำ|เป็ดพะโล้|หมูมะนาว",
+"เมนูข้าวราดแกงที่สั่งบ่อยสุด?|กะเพราหมูสับ|ไข่เจียว|ผัดพริกแกง|คะน้าหมูกรอบ|ผัดกระเพราไก่",
+"ใส่อะไรคู่กับข้าวกะเพราเสมอ?|ไข่ดาว|น้ำปลาพริก|พริก|ไม่ใส่อะไร|แตงกวา",
+"น้ำอัดลมที่นึกถึงเป็นอย่างแรก?|โค้ก|เป๊ปซี่|แฟนต้า|สไปรท์|น้ำเขียว",
+"ชานมไข่มุกต้องมีอะไร?|ไข่มุก|ชานม|หวานน้อย|วิปครีม|บุก",
+"ผลไม้ที่กินแล้วเลอะมือที่สุด?|มะม่วงสุก|ทุเรียน|ขนุน|แตงโม|มังคุด",
+"ของหวานไทยที่ชอบที่สุด?|ข้าวเหนียวมะม่วง|บัวลอย|ลอดช่อง|ทับทิมกรอบ|ขนมครก",
+"กินหมูกระทะสั่งอะไรก่อน?|หมูหมัก|เบคอน|ไข่|น้ำจิ้ม|ผัก",
+"พิซซ่าหน้าอะไรที่คนสั่งบ่อยสุด?|ซีฟู้ด|แฮมชีส|ฮาวายเอี้ยน|เปปเปอโรนี|ไก่บาร์บีคิว",
+"เครื่องดื่มร้อนตอนเช้า?|กาแฟ|ชา|โอวัลติน|นม|น้ำเปล่า",
+"ขนมถุงที่ซื้อบ่อยสุด?|เลย์|ตะวัน|ปาปริก้า|ข้าวเกรียบ|ป๊อกกี้",
+"เมนูที่สั่งตอนคิดไม่ออกว่าจะกินอะไร?|กะเพรา|ก๋วยเตี๋ยว|ข้าวผัด|ส้มตำ|ไข่เจียว",
+"ส้มตำใส่อะไรอร่อยสุด?|ปูปลาร้า|ถั่วฝักยาว|กุ้งแห้ง|มะเขือเทศ|ปลาร้า",
+"ผักที่เด็กไม่ชอบที่สุด?|ผักชี|มะระ|แครอท|บรอกโคลี|ผักบุ้ง",
+"กินก๋วยเตี๋ยวใส่พริกกี่ช้อน?|1 ช้อน|2 ช้อน|ไม่ใส่|3 ช้อน|เยอะมาก",
+"ของกินเล่นหน้าโรงเรียน?|ลูกชิ้นทอด|ไส้กรอก|ไก่ทอด|น้ำแข็งไส|ขนมจีบ",
+"ผลไม้ที่แพงที่สุดในใจ?|ทุเรียน|องุ่น|เชอร์รี่|เมล่อน|มะม่วง",
+"อาหารเช้าที่กินบ่อยสุด?|ข้าวไข่เจียว|กาแฟ|ขนมปัง|โจ๊ก|ปาท่องโก๋",
+"กินไก่ทอดต้องจิ้มอะไร?|ซอสมะเขือเทศ|น้ำจิ้มไก่|ซอสพริก|ไม่จิ้ม|น้ำจิ้มแจ่ว",
+"หม้อไฟต้องมีอะไร?|ผักกาดขาว|เห็ด|หมู|วุ้นเส้น|เต้าหู้",
+"ผลไม้สีเหลือง?|กล้วย|มะม่วง|สับปะรด|มะละกอ|ส้ม",
+"ขนมปังทาอะไร?|เนย|แยม|นมข้น|ช็อกโกแลต|สังขยา",
+"อาหารที่สั่งเวลาหิวดึก?|มาม่า|ไก่ทอด|ข้าวผัด|พิซซ่า|ขนมปัง",
+"ไอศกรีมรสที่ปลอดภัยที่สุด?|วานิลลา|ช็อกโกแลต|สตรอว์เบอร์รี|ชาเขียว|กะทิ",
+"เครื่องดื่มในงานเลี้ยง?|น้ำอัดลม|น้ำเปล่า|น้ำส้ม|เบียร์|น้ำแข็ง",
+"อาหารที่ทำให้ปากเหม็นที่สุด?|กระเทียม|ทุเรียน|หัวหอม|ปลาร้า|กะปิ",
+"ผัดไทยต้องบีบอะไรใส่?|มะนาว|พริกป่น|น้ำตาล|น้ำปลา|ไม่ใส่",
+"อาหารที่กินแล้วง่วงที่สุด?|ข้าวมันไก่|ข้าวขาหมู|บุฟเฟ่ต์|ข้าวผัด|ก๋วยเตี๋ยว",
+"ชอบกินข้าวกับอะไรมากที่สุด?|ไข่ดาว|กะเพรา|ไข่เจียว|ผัดผัก|แกงเขียวหวาน",
+"ซื้อกาแฟร้านไหนบ่อยสุด?|คาเฟ่อเมซอน|เซเว่น|สตาร์บัคส์|ร้านข้างทาง|อินทนิล",
+"โดนัทรสที่เลือก?|ช็อกโกแลต|น้ำตาล|ไส้ครีม|สตรอว์เบอร์รี|ชาเขียว",
+"ของฝากจากทะเล?|ปลาหมึกแห้ง|กุ้งแห้ง|ข้าวเกรียบ|น้ำปลา|กะปิ",
+"แกงที่เผ็ดที่สุด?|แกงป่า|แกงเผ็ด|ต้มยำ|แกงส้ม|แกงเขียวหวาน",
+"กินบุฟเฟ่ต์เริ่มจากอะไร?|เนื้อ|ซูชิ|ผัก|ซุป|ของหวาน",
+"น้ำผลไม้ที่สั่งบ่อยสุด?|น้ำส้ม|น้ำแอปเปิ้ล|น้ำมะนาว|น้ำฝรั่ง|น้ำแตงโม",
+"ขนมในงานวันเกิด?|เค้ก|ไอศกรีม|คุกกี้|พุดดิ้ง|ขนมปัง",
+"ท็อปปิ้งบนเค้ก?|สตรอว์เบอร์รี|เทียน|ครีม|ช็อกโกแลต|เชอร์รี่",
+"ใส่น้ำแข็งในเครื่องดื่มไหม?|ใส่|ไม่ใส่|ใส่น้อย|ใส่เยอะ|แล้วแต่",
+"กินข้าวเหนียวกับอะไร?|ไก่ย่าง|ส้มตำ|หมูปิ้ง|มะม่วง|น้ำตก",
+"มื้อไหนสำคัญที่สุด?|มื้อเช้า|มื้อเย็น|มื้อกลางวัน|ทุกมื้อ|มื้อดึก",
+"ซอสที่ต้องมีในตู้เย็น?|ซอสมะเขือเทศ|ซีอิ๊ว|น้ำปลา|มายองเนส|ซอสพริก",
+"ผลไม้ที่ปอกยากที่สุด?|ทุเรียน|สับปะรด|ขนุน|มะพร้าว|ลิ้นจี่",
+"ดื่มนมรสอะไร?|รสจืด|ช็อกโกแลต|สตรอว์เบอร์รี|หวาน|กล้วย",
+"กินสุกี้แบบไหน?|น้ำ|แห้ง|ทั้งสองแบบ|น้ำดำ|ไม่กิน",
+"เมนูที่แม่ทำบ่อยที่สุด?|ไข่เจียว|ผัดผัก|ต้มจืด|กะเพรา|แกงจืด",
+"ของกินคู่กับเบียร์?|ถั่ว|ปลาหมึก|ไก่ทอด|ลูกชิ้น|คอหมูย่าง",
+"เหลือขนมชิ้นสุดท้ายจะทำยังไง?|แบ่งครึ่ง|กินเอง|ให้คนอื่น|เก็บไว้|ถามก่อน",
+"สัตว์เลี้ยงยอดนิยม?|หมา|แมว|ปลา|กระต่าย|นก",
+"สัตว์ที่ขี้เกียจที่สุด?|สลอธ|แมว|หมี|หมู|โคอาล่า",
+"สัตว์ที่น่ากลัวที่สุด?|งู|จระเข้|สิงโต|ฉลาม|แมงมุม",
+"สัตว์ที่วิ่งเร็วที่สุด?|เสือชีตาห์|ม้า|เสือ|กระต่าย|นก",
+"เสียงหมาร้องยังไง?|โฮ่ง|บ๊อก|โฮ่งโฮ่ง|วุ้งวิ้ง|หง่าว",
+"สัตว์ที่อยู่ในฟาร์ม?|วัว|ไก่|หมู|แพะ|ม้า",
+"สัตว์ตัวใหญ่ที่สุด?|ช้าง|วาฬ|ยีราฟ|ฮิปโป|ไดโนเสาร์",
+"สัตว์ที่คนกลัวแต่ตัวเล็ก?|แมงมุม|แมลงสาบ|ตุ๊กแก|มด|ผึ้ง",
+"ถ้าเกิดใหม่เป็นสัตว์จะเป็นอะไร?|แมว|หมา|นก|สิงโต|ปลาโลมา",
+"ไปสวนสัตว์ต้องไปดูตัวไหน?|ยีราฟ|ช้าง|เสือ|แพนด้า|ลิง",
+"สัตว์ที่ว่ายน้ำเก่ง?|ปลา|ปลาโลมา|เป็ด|ฉลาม|เต่า",
+"สัตว์สีชมพู?|หมู|ฟลามิงโก|กุ้ง|แมงกะพรุน|หมูป่า",
+"เพนกวินชอบกินอะไร?|ปลา|กุ้ง|ปลาหมึก|น้ำแข็ง|ไอศกรีม",
+"เพนกวินเดินท่าไหน?|เตาะแตะ|ส่ายไปมา|ไถลท้อง|กระโดด|วิ่ง",
+"สัตว์ที่มีลายจุด?|วัว|เสือดาว|ยีราฟ|หมาดัลเมเชียน|กวาง",
+"สัตว์ที่นอนเยอะที่สุด?|แมว|หมี|สลอธ|หมา|โคอาล่า",
+"นกที่บินไม่ได้?|เพนกวิน|นกกระจอกเทศ|ไก่|นกกีวี|เป็ด",
+"สัตว์ที่ชอบกล้วย?|ลิง|กอริลลา|ชะนี|ช้าง|คน",
+"แมวชอบทำอะไรที่สุด?|นอน|กินข้าว|เล่น|ข่วน|ซน",
+"สัตว์ที่ชอบน้ำที่สุด?|เป็ด|ปลา|ควาย|ฮิปโป|หมา",
+"สัตว์ในนิทานที่ฉลาดที่สุด?|กระต่าย|จิ้งจอก|ลิง|เต่า|กา",
+"หมาชอบเล่นอะไร?|ลูกบอล|ไม้|ตุ๊กตา|วิ่งเล่น|จานร่อน",
+"สัตว์ที่กระโดดเก่ง?|กบ|กระต่าย|จิงโจ้|ตั๊กแตน|แมว",
+"สัตว์ที่มีงวง?|ช้าง|สมเสร็จ|ยุง|ผีเสื้อ|หมูป่า",
+"สัตว์ที่คนชอบถ่ายรูปด้วย?|แมว|หมา|ช้าง|นก|กระต่าย",
+"เจอหนูในบ้านจะทำยังไง?|กรี๊ด|หนี|ไล่จับ|เรียกคนอื่น|วางกับดัก",
+"สัตว์ที่ขนนุ่มที่สุด?|แมว|กระต่าย|แกะ|หมา|ชินชิลล่า",
+"ปลาที่กินบ่อยที่สุด?|ปลาทู|ปลานิล|ปลาแซลมอน|ปลาดุก|ปลาทับทิม",
+"สัตว์ที่ส่งเสียงดังตอนเช้า?|ไก่|นก|หมา|กา|จิ้งหรีด",
+"สัตว์ที่อยากเลี้ยงแต่เลี้ยงไม่ได้?|เสือ|ช้าง|แพนด้า|สิงโต|วาฬ",
+"ตื่นนอนทำอะไรเป็นอย่างแรก?|เล่นมือถือ|เข้าห้องน้ำ|ล้างหน้า|นอนต่อ|ดื่มน้ำ",
+"กดเลื่อนปลุกกี่ครั้ง?|2 ครั้ง|3 ครั้ง|1 ครั้ง|หลายครั้งมาก|ไม่กดเลย",
+"อาบน้ำวันละกี่ครั้ง?|2 ครั้ง|1 ครั้ง|3 ครั้ง|มากกว่า 3|แล้วแต่วัน",
+"แปรงฟันตอนไหน?|เช้าและก่อนนอน|หลังอาหาร|ตอนเช้า|ก่อนนอน|ทุกครั้งที่ว่าง",
+"ปกตินอนกี่ทุ่ม?|4 ทุ่ม|5 ทุ่ม|เที่ยงคืน|3 ทุ่ม|ตี 1",
+"ของที่ลืมบ่อยที่สุด?|กุญแจ|ร่ม|มือถือ|กระเป๋าตังค์|แว่นตา",
+"ฝนตกแล้วไม่มีร่มจะทำยังไง?|วิ่ง|หลบฝน|เดินตากฝน|รอฝนหยุด|ซื้อร่ม",
+"เดินทางด้วยอะไรบ่อยสุด?|รถยนต์|มอเตอร์ไซค์|รถไฟฟ้า|เดิน|รถเมล์",
+"ในกระเป๋ามีอะไรเสมอ?|มือถือ|กระเป๋าตังค์|กุญแจ|ทิชชู่|หูฟัง",
+"ทำอะไรก่อนนอน?|เล่นมือถือ|ดูหนัง|อ่านหนังสือ|คิดฟุ้งซ่าน|หลับเลย",
+"วันหยุดชอบทำอะไร?|นอน|ดูซีรีส์|เที่ยว|กินข้าว|ทำความสะอาดบ้าน",
+"ซื้อของออนไลน์บ่อยแค่ไหน?|ทุกสัปดาห์|เดือนละครั้ง|ทุกวัน|นาน ๆ ครั้ง|ไม่ซื้อ",
+"แบตมือถือเหลือกี่เปอร์เซ็นต์ถึงจะชาร์จ?|20|50|10|30|1",
+"ถือมือถือด้วยมือไหน?|มือขวา|มือซ้าย|สองมือ|สลับกัน|แล้วแต่",
+"สีเสื้อที่ใส่บ่อยที่สุด?|ดำ|ขาว|เทา|น้ำเงิน|แดง",
+"รองเท้าที่ใส่บ่อยสุด?|ผ้าใบ|แตะ|สนีกเกอร์|หนัง|รองเท้าวิ่ง",
+"อยู่ห้องไหนนานที่สุด?|ห้องนอน|ห้องน้ำ|ห้องนั่งเล่น|ห้องครัว|ห้องทำงาน",
+"แอปที่เปิดบ่อยที่สุด?|เฟซบุ๊ก|ไลน์|ยูทูบ|ติ๊กต็อก|ไอจี",
+"ตั้งโหมดโทรศัพท์แบบไหน?|สั่น|เงียบ|เสียงดัง|ปิดเสียง|ดังสุด",
+"นอนท่าไหน?|ตะแคง|หงาย|คว่ำ|ขดตัว|กอดหมอนข้าง",
+"ล้างจานตอนไหน?|ทันที|ทีหลัง|วันรุ่งขึ้น|ให้คนอื่นล้าง|เข้าเครื่องล้าง",
+"ตากผ้าที่ไหน?|ระเบียง|หน้าบ้าน|ในบ้าน|ดาดฟ้า|เครื่องอบ",
+"เหลือเงิน 100 บาทจะทำอะไร?|ซื้อข้าว|เก็บไว้|ซื้อขนม|เติมน้ำมัน|ให้คนอื่น",
+"เติมน้ำมันกี่บาท?|เต็มถัง|500|300|200|100",
+"ของที่ต้องพกเวลาออกจากบ้าน?|มือถือ|กระเป๋าตังค์|กุญแจ|ทิชชู่|หูฟัง",
+"อากาศแบบไหนที่ชอบที่สุด?|เย็นสบาย|หนาว|ฝนตก|แดดอ่อน|ร้อน",
+"เปิดแอร์กี่องศา?|25|26|24|27|16",
+"ลิฟต์เต็มจะทำยังไง?|รอตัวต่อไป|เดินบันได|ยัดเข้าไป|รอเพื่อน|ขึ้นทีหลัง",
+"ต่อคิวนานที่สุดเพราะอะไร?|ซื้อของกิน|เข้าห้องน้ำ|จ่ายเงิน|รอรถ|คอนเสิร์ต",
+"ทิ้งขยะวันละกี่ครั้ง?|1 ครั้ง|2 ครั้ง|เมื่อถังเต็ม|3 ครั้ง|ไม่แน่นอน",
+"เก็บถุงพลาสติกไว้ทำอะไร?|ใส่ขยะ|ใช้ซ้ำ|ทิ้งเลย|ใส่ของ|เก็บสะสม",
+"ตัดผมบ่อยแค่ไหน?|เดือนละครั้ง|2 เดือนครั้ง|3 เดือนครั้ง|นานมาก|ทุกสัปดาห์",
+"ใส่นาฬิกาข้อมือไหน?|ซ้าย|ขวา|ไม่ใส่|สลับ|ใส่สองข้าง",
+"เปิดพัดลมเบอร์อะไร?|เบอร์ 3|เบอร์ 2|เบอร์ 1|ส่าย|แรงสุด",
+"วันหยุดตื่นสายสุดกี่โมง?|เที่ยง|10 โมง|9 โมง|บ่าย|บ่ายสอง",
+"ทำอะไรเวลารอรถ?|เล่นมือถือ|ฟังเพลง|มองไปรอบ ๆ|คุยกับคน|คิดเรื่องงาน",
+"ทำของหล่นในที่สาธารณะจะทำยังไง?|เก็บเร็ว ๆ|ทำเป็นไม่เห็น|หัวเราะ|ขอโทษ|มองซ้ายขวา",
+"ซักผ้ากี่วันครั้ง?|3 วัน|สัปดาห์ละครั้ง|2 วัน|ทุกวัน|เมื่อผ้าหมด",
+"ใส่เสื้อตัวเดิมซ้ำได้กี่วัน?|1 วัน|2 วัน|ไม่ซ้ำ|3 วัน|แล้วแต่ชิ้น",
+"ตื่นมาแล้วเก็บที่นอนไหม?|ไม่เก็บ|เก็บ|บางวัน|ตอนเย็น|ให้คนอื่นเก็บ",
+"ได้วันหยุดพิเศษ 1 วันจะทำอะไร?|นอน|เที่ยว|ดูหนัง|กินข้าว|อยู่บ้านเฉย ๆ",
+"เดินห้างไปไหนก่อน?|ร้านอาหาร|ซูเปอร์มาร์เก็ต|ห้องน้ำ|ร้านเสื้อผ้า|โรงหนัง",
+"จ่ายเงินด้วยอะไร?|สแกนจ่าย|เงินสด|บัตรเครดิต|บัตรเดบิต|แล้วแต่ร้าน",
+"ของที่ซื้อแล้วไม่ค่อยได้ใช้?|เครื่องออกกำลังกาย|เสื้อผ้า|ของแต่งบ้าน|หนังสือ|เครื่องครัว",
+"เพื่อนมาสาย รอได้กี่นาที?|15 นาที|30 นาที|10 นาที|1 ชั่วโมง|5 นาที",
+"กินข้าวกับเพื่อนใครจ่าย?|หารกัน|คนชวน|คนที่มีเงิน|เป่ายิ้งฉุบ|คนที่โตสุด",
+"เจอเงินตกบนถนนจะทำยังไง?|เก็บส่งตำรวจ|เก็บไว้|มองหาเจ้าของ|ไม่สนใจ|บอกคนอื่น",
+"วันเกิดอยากได้อะไร?|เงิน|เค้ก|ของขวัญ|เวลาว่าง|คำอวยพร",
+"ใช้เวลาแต่งตัวนานแค่ไหน?|10 นาที|5 นาที|15 นาที|30 นาที|1 ชั่วโมง",
+"งานบ้านที่เกลียดที่สุด?|ล้างจาน|ถูพื้น|รีดผ้า|ซักผ้า|ล้างห้องน้ำ",
+"วิชาที่ยากที่สุด?|คณิตศาสตร์|ฟิสิกส์|เคมี|ภาษาอังกฤษ|ชีววิทยา",
+"วิชาที่ชอบที่สุดสมัยเรียน?|พละ|ศิลปะ|คอมพิวเตอร์|ภาษาไทย|ดนตรี",
+"ช่วงเวลาที่ดีที่สุดที่โรงเรียน?|พักเที่ยง|เลิกเรียน|คาบว่าง|ชั่วโมงพละ|วันศุกร์",
+"นั่งตรงไหนในห้องเรียน?|หลังห้อง|กลางห้อง|หน้าห้อง|ริมหน้าต่าง|ข้างประตู",
+"ทำการบ้านตอนไหน?|คืนก่อนส่ง|เช้าวันส่ง|ที่โรงเรียน|ทันทีที่ได้|ไม่ทำ",
+"สีปากกาที่ใช้บ่อยสุด?|น้ำเงิน|ดำ|แดง|เขียว|หลายสี",
+"ของที่หายบ่อยสุดในกระเป๋านักเรียน?|ยางลบ|ปากกา|ดินสอ|ไม้บรรทัด|การบ้าน",
+"ครูถามแล้วใครยกมือก่อน?|เด็กเรียนเก่ง|คนหน้าห้อง|ไม่มีใคร|คนที่รู้คำตอบ|คนขี้เล่น",
+"กีฬาสีชอบทำอะไร?|เชียร์|ดูเฉย ๆ|วิ่ง|กินขนม|ถ่ายรูป",
+"เรียนออนไลน์ทำอะไร?|ปิดกล้อง|นอน|เล่นมือถือ|กินข้าว|ตั้งใจเรียน",
+"เข้างานกี่โมง?|9 โมง|8 โมง|8 โมงครึ่ง|10 โมง|ไม่แน่นอน",
+"วันที่ยาวนานที่สุดในสัปดาห์?|วันจันทร์|วันพุธ|วันอังคาร|วันพฤหัส|วันศุกร์",
+"ประชุมนานแค่ไหนถึงเริ่มเบื่อ?|15 นาที|30 นาที|5 นาที|1 ชั่วโมง|ตั้งแต่เริ่ม",
+"เครื่องดื่มตอนทำงาน?|กาแฟ|น้ำเปล่า|ชา|ชาเขียว|น้ำหวาน",
+"งานเสร็จตอนไหน?|ใกล้เดดไลน์|วันสุดท้าย|เสร็จก่อนกำหนด|เลยกำหนด|พอดีเป๊ะ",
+"ของบนโต๊ะทำงานที่ต้องมี?|แก้วน้ำ|คอมพิวเตอร์|ปากกา|มือถือ|กระดาษโน้ต",
+"พักเที่ยงกินข้าวกับใคร?|เพื่อนร่วมงาน|คนเดียว|ที่โต๊ะตัวเอง|หัวหน้า|กลับไปกินที่บ้าน",
+"ลางานจะบอกเหตุผลว่าอะไร?|ไม่สบาย|ธุระส่วนตัว|ไปหาหมอ|ธุระครอบครัว|พักผ่อน",
+"อาชีพในฝันตอนเด็ก?|หมอ|ครู|ตำรวจ|นักบิน|นักร้อง",
+"เงินเดือนออกทำอะไรก่อน?|จ่ายบิล|ซื้อของ|เก็บออม|เลี้ยงตัวเอง|โอนให้ที่บ้าน",
+"ของออฟฟิศที่มักติดมือกลับบ้าน?|ปากกา|กระดาษ|ที่เย็บกระดาษ|กาแฟ|ยางลบ",
+"อีเมลงานขึ้นต้นว่าอะไร?|เรียน|สวัสดีครับ|ถึง|Dear|Hi",
+"ประชุมออนไลน์เปิดกล้องไหม?|ไม่เปิด|เปิด|แล้วแต่|เปิดตอนพูด|เปิดถ้าหัวหน้าสั่ง",
+"ความรู้สึกวันอาทิตย์ตอนเย็น?|เศร้า|เครียด|ไม่อยากให้จบ|เฉย ๆ|ง่วง",
+"ได้เลื่อนตำแหน่งอยากได้อะไร?|เงินเดือนขึ้น|วันหยุดเพิ่ม|ตำแหน่งใหญ่|ทีมที่ดี|โต๊ะใหม่",
+"พิมพ์งานด้วยกี่นิ้ว?|สิบนิ้ว|สองนิ้ว|สี่นิ้ว|นิ้วเดียว|ไม่เคยนับ",
+"ทำงานที่ไหนได้งานที่สุด?|ที่บ้าน|ออฟฟิศ|คาเฟ่|ห้องสมุด|ที่ไหนก็ได้",
+"หัวหน้าที่ดีต้องมีอะไร?|เข้าใจลูกน้อง|ใจดี|ยุติธรรม|เก่ง|ให้โบนัส",
+"เพื่อนร่วมงานแบบไหนที่ชอบ?|คุยสนุก|ช่วยงาน|ไม่เรื่องมาก|เงียบ ๆ|เลี้ยงข้าว",
+"เจ้านายทักตอนกลางคืนจะทำยังไง?|อ่านแต่ไม่ตอบ|ตอบทันที|ตอบพรุ่งนี้|แกล้งหลับ|เครียด",
+"วันจันทร์รู้สึกยังไง?|ง่วง|ไม่อยากตื่น|เหนื่อย|เฉย ๆ|สู้ ๆ",
+"เครื่องเขียนที่ชอบที่สุด?|ปากกาลูกลื่น|ดินสอ|ปากกาเจล|ดินสอกด|ปากกาไฮไลท์",
+"สอบตกวิชาไหนบ่อยสุด?|คณิตศาสตร์|ฟิสิกส์|เคมี|ภาษาอังกฤษ|ไม่เคยตก",
+"ตอนเรียนชอบนั่งข้างใคร?|เพื่อนสนิท|คนเก่ง|คนตลก|คนเงียบ|ใครก็ได้",
+"ชุดนักเรียนที่จำได้ดีที่สุด?|เสื้อขาว|ชุดพละ|กางเกงน้ำเงิน|กระโปรง|ชุดลูกเสือ",
+"ครูถามคำถามที่ไม่รู้จะทำยังไง?|เงียบ|เดา|ถามเพื่อน|ยิ้ม|ขอโทษ",
+"จดโน้ตด้วยลายมือครั้งสุดท้ายเมื่อไหร่?|จำไม่ได้|สัปดาห์นี้|วันนี้|เดือนนี้|นานมาก",
+"ห้องไหนในโรงเรียนร้อนที่สุด?|ห้องเรียนปกติ|โรงอาหาร|ห้องพละ|สนาม|ใต้หลังคา",
+"วิชาที่ควรมีในโรงเรียน?|การเงิน|ทำอาหาร|ชีวิตจริง|นอน|เล่นเกม",
+"ถ้าได้กลับไปเรียนใหม่จะเลือกอะไร?|ภาษา|ธุรกิจ|คอมพิวเตอร์|ศิลปะ|แพทย์",
+"แนวหนังที่ชอบที่สุด?|ตลก|แอ็กชัน|โรแมนติก|สยองขวัญ|การ์ตูน",
+"ดูหนังกินอะไร?|ป๊อปคอร์น|น้ำอัดลม|ขนม|ไม่กิน|ไก่ทอด",
+"นั่งตรงไหนในโรงหนัง?|กลางโรง|หลังโรง|ริมทางเดิน|หน้าโรง|ที่ว่าง",
+"ซูเปอร์ฮีโร่ที่นึกถึงเป็นคนแรก?|ซูเปอร์แมน|สไปเดอร์แมน|ไอรอนแมน|แบทแมน|ฮัลค์",
+"การ์ตูนที่ดูตอนเด็ก?|โดราเอมอน|โคนัน|ชินจัง|ดราก้อนบอล|วันพีซ",
+"ตัวละครโดราเอมอนที่ชอบ?|โดราเอมอน|โนบิตะ|ชิซุกะ|ไจแอนท์|ซึเนโอะ",
+"ดูซีรีส์แบบไหน?|ดูรวดเดียว|ดูทีละตอน|ดูจนหลับ|ดูข้ามตอน|ดูซ้ำ",
+"ร้องคาราโอเกะเพลงแนวไหน?|เพลงเก่า|เพลงรัก|เพลงลูกทุ่ง|เพลงร็อก|เพลงฮิต",
+"ฟังเพลงตอนไหน?|ตอนเดินทาง|ตอนทำงาน|ก่อนนอน|ตอนอาบน้ำ|ตลอดเวลา",
+"เครื่องดนตรีที่อยากเล่นได้?|กีตาร์|เปียโน|กลอง|ไวโอลิน|ร้องเพลง",
+"ดูหนังผีคนเดียวได้ไหม?|ไม่ได้|ได้|ได้แต่ต้องเปิดไฟ|ดูตอนกลางวัน|ไม่ดูเลย",
+"ไปคอนเสิร์ตอยู่โซนไหน?|โซนยืน|ที่นั่งข้างหน้า|กลาง ๆ|ข้างหลัง|ที่ไหนก็ได้",
+"เกมที่เล่นตอนเด็ก?|ซ่อนหา|มอญซ่อนผ้า|วิ่งไล่จับ|งูกินหาง|รีรีข้าวสาร",
+"ของเล่นในวัยเด็ก?|ตุ๊กตา|รถของเล่น|เลโก้|ลูกข่าง|ยางยืด",
+"ถ้าเป็นตัวร้ายในหนังจะเป็นแบบไหน?|ตัวร้ายน่ารัก|ฉลาด|ตลก|เจ้าเล่ห์|โหด",
+"ดูละคร/หนังจากช่องไหน?|เน็ตฟลิกซ์|ยูทูบ|ช่อง 7|ช่อง 3|ไม่ดู",
+"หนังที่ดูซ้ำได้ไม่เบื่อ?|แฮร์รี่ พอตเตอร์|ทอยสตอรี่|มาร์เวล|ไททานิก|แฟนฉัน",
+"ชอบทายตอนจบหนังไหม?|ชอบทาย|ทายในใจ|ไม่ทาย|ถามคนข้าง ๆ|เสิร์ชก่อน",
+"ถ้ามีเวทมนตร์อยากได้พลังอะไร?|วาร์ปได้|บินได้|อ่านใจคน|หยุดเวลา|ล่องหน",
+"ของวิเศษโดราเอมอนที่อยากได้?|ประตูไปที่ไหนก็ได้|ไทม์แมชชีน|คอปเตอร์ไม้ไผ่|ผ้าคลุมล่องหน|ไม้ตีคนหาย",
+"เล่นเกมแนวไหน?|เกมมือถือ|เกมยิง|เกมผจญภัย|เกมวางแผน|เกมกีฬา",
+"ดูติ๊กต็อกเพลินจนถึงกี่โมง?|ตี 1|เที่ยงคืน|ตี 2|ตี 3|ไม่เล่น",
+"ถ้าได้เป็นดาราอยากเล่นบทอะไร?|พระเอก|ตัวประกอบตลก|นางเอก|ตัวร้าย|ผี",
+"ดูยูทูบแนวไหนบ่อยสุด?|รีวิวอาหาร|เกม|ตลก|ท่องเที่ยว|สอนทำอาหาร",
+"ชอบตอนจบหนังแบบไหน?|แฮปปี้เอนดิ้ง|หักมุม|เศร้าแต่สวย|เปิดทิ้งไว้|แบบไหนก็ได้",
+"มีเวลาว่าง 2 ชั่วโมงจะทำอะไร?|ดูหนัง|ดูซีรีส์|นอน|เล่นติ๊กต็อก|ดูยูทูบ",
+"เพลงแบบไหนที่ทำให้มีความสุข?|เพลงสนุก|เพลงเก่า|เพลงรัก|เพลงวัยเรียน|เพลงเด็ก",
+"นักร้องไทยที่ทุกคนรู้จัก?|เบิร์ด ธงไชย|ตูน บอดี้สแลม|ลิซ่า|ใหม่ เจริญปุระ|พุ่มพวง",
+"ถ้าสร้างหนังชีวิตตัวเองจะเป็นแนวไหน?|ตลก|ดราม่า|ชีวิตประจำวัน|ผจญภัย|สารคดี",
+"ชอบดูหนังที่ไหน?|ที่บ้าน|โรงหนัง|บนเตียง|ในมือถือ|บ้านเพื่อน",
+"ทะเลหรือภูเขา?|ทะเล|ภูเขา|ทั้งสองอย่าง|น้ำตก|อยู่บ้าน",
+"จังหวัดที่อยากไปเที่ยวที่สุด?|เชียงใหม่|ภูเก็ต|กระบี่|เชียงราย|น่าน",
+"ไปเที่ยวต่างประเทศที่ไหนก่อน?|ญี่ปุ่น|เกาหลี|สิงคโปร์|ยุโรป|จีน",
+"ของที่ลืมเอาไปเที่ยวบ่อยสุด?|ที่ชาร์จ|แปรงสีฟัน|ชุดชั้นใน|ยา|ร่ม",
+"แพ็คกระเป๋าตอนไหน?|คืนก่อนไป|วันเดินทาง|หลายวันก่อน|นาทีสุดท้าย|ไม่ค่อยแพ็ค",
+"ไปเที่ยวถ่ายรูปกี่รูป?|เป็นร้อย|หลายสิบ|เป็นพัน|ไม่กี่รูป|ไม่ถ่าย",
+"นั่งตรงไหนบนเครื่องบิน?|ริมหน้าต่าง|ริมทางเดิน|ตรงกลาง|ด้านหน้า|ที่ไหนก็ได้",
+"เที่ยวกับใครสนุกที่สุด?|เพื่อน|ครอบครัว|แฟน|คนเดียว|ใครก็ได้",
+"ของฝากที่ซื้อบ่อยสุด?|ขนม|พวงกุญแจ|เสื้อ|แม่เหล็กติดตู้เย็น|กาแฟ",
+"ไปทะเลทำอะไร?|เล่นน้ำ|ถ่ายรูป|นอนชายหาด|กินซีฟู้ด|ดูพระอาทิตย์ตก",
+"พักที่ไหนตอนไปเที่ยว?|โรงแรม|รีสอร์ท|โฮสเทล|บ้านเช่า|กางเต็นท์",
+"เดินทางไกลทำอะไรบนรถ?|นอน|ฟังเพลง|เล่นมือถือ|คุยกัน|มองวิว",
+"ไปเที่ยวแล้วฝนตกจะทำยังไง?|อยู่ในที่พัก|เที่ยวต่อ|หาห้าง|นอน|ถ่ายรูปฝน",
+"ตื่นไปดูพระอาทิตย์ขึ้นไหม?|ไม่ไหว|ไป|ตั้งใจแต่ไม่ตื่น|ไปถ้ามีคนปลุก|ไปครั้งเดียวพอ",
+"งบเที่ยวต่อทริปเท่าไหร่?|5000|10000|3000|20000|ไม่จำกัด",
+"ไปเที่ยวกี่วันกำลังดี?|3 วัน|2 วัน|4 วัน|1 สัปดาห์|1 วัน",
+"ขับรถเองหรือนั่งรถ?|นั่งรถ|ขับเอง|สลับกัน|นั่งเครื่องบิน|นั่งรถไฟ",
+"อาหารเช้าโรงแรมกินอะไรก่อน?|ไข่|ขนมปัง|ผลไม้|โจ๊ก|กาแฟ",
+"หลงทางจะทำยังไง?|เปิดแผนที่|ถามคน|โทรหาเพื่อน|เดินไปเรื่อย ๆ|ตั้งสติก่อน",
+"ชอบเที่ยวแบบไหน?|ชิล ๆ|มีแพลน|จัดเต็ม|ไม่มีแพลน|ตามเพื่อน",
+"พาเพื่อนต่างชาติเที่ยวกรุงเทพไปไหน?|วัดพระแก้ว|เยาวราช|จตุจักร|ไอคอนสยาม|ตลาดน้ำ",
+"ทะเลไทยที่สวยที่สุด?|กระบี่|ภูเก็ต|สมุย|เกาะช้าง|พัทยา",
+"ไปภูเขาต้องเตรียมอะไร?|เสื้อกันหนาว|รองเท้าเดินป่า|กล้อง|ยา|ผ้าห่ม",
+"ไปคาเฟ่เพื่ออะไร?|ถ่ายรูป|กินกาแฟ|นั่งคุย|ทำงาน|พักผ่อน",
+"ที่นั่งในคาเฟ่ที่ชอบ?|ริมหน้าต่าง|มุมห้อง|โซฟา|กลางร้าน|นอกร้าน",
+"น้ำตกหรือทะเลสาบ?|น้ำตก|ทะเลสาบ|ทั้งคู่|สระว่ายน้ำ|ไม่ชอบทั้งคู่",
+"นั่งรถไฟรู้สึกยังไง?|ชอบวิว|สนุก|ผ่อนคลาย|เมื่อย|นานเกินไป",
+"ไปเที่ยวต้องเช็กอินโซเชียลไหม?|ลงสตอรี่|เช็กอิน|ลงรูปรวมทีหลัง|ไม่ลง|ลงทุกวัน",
+"ได้ตั๋วฟรีไปไหนก็ได้จะไปไหน?|ญี่ปุ่น|ยุโรป|เกาหลี|อเมริกา|ทะเล",
+"กลับจากเที่ยวรู้สึกยังไง?|เหนื่อยแต่มีความสุข|อยากไปอีก|ง่วง|เศร้า|หมดตัว",
+"เป็นคนตื่นเช้าหรือนอนดึก?|นอนดึก|ตื่นเช้า|แล้วแต่วัน|ทั้งคู่|ไม่ได้นอน",
+"ชอบอากาศร้อนหรือหนาว?|หนาว|เย็นสบาย|ร้อน|ฝนตก|ไม่ชอบทั้งคู่",
+"หวานหรือเค็ม?|เค็ม|หวาน|เผ็ด|ทั้งคู่|เปรี้ยว",
+"กาแฟหรือชา?|กาแฟ|ชา|ชานม|ทั้งคู่|น้ำเปล่า",
+"หมาหรือแมว?|หมา|แมว|ทั้งคู่|ไม่เลี้ยง|ปลา",
+"เช้าหรือเย็น?|เย็น|เช้า|กลางคืน|บ่าย|เที่ยง",
+"อาบน้ำเช้าหรือเย็น?|ทั้งสองเวลา|ตอนเย็น|ตอนเช้า|ก่อนนอน|แล้วแต่",
+"เป็นคนพูดมากหรือเงียบ?|แล้วแต่คน|เงียบ|พูดมาก|เงียบกับคนแปลกหน้า|พูดเฉพาะเรื่องที่ชอบ",
+"เวลาโกรธจะทำยังไง?|เงียบ|พูดออกมา|ไปนอน|กินของอร่อย|ระบายกับเพื่อน",
+"ร้องไห้ครั้งล่าสุดเพราะอะไร?|ดูหนัง|เรื่องงาน|เหนื่อย|เรื่องครอบครัว|หัวเราะจนน้ำตาไหล",
+"กลัวอะไรมากที่สุด?|ผี|แมลงสาบ|ความสูง|งู|ความมืด",
+"ถ้ามีเงินล้านจะทำอะไรก่อน?|เก็บไว้|ซื้อบ้าน|ให้พ่อแม่|เที่ยว|ลงทุน",
+"เชื่อเรื่องผีไหม?|เชื่อ|ไม่เชื่อ|ครึ่ง ๆ|ไม่กล้าลบหลู่|กลัวแต่ไม่เชื่อ",
+"เห็นเพื่อนทำผิดจะทำยังไง?|บอกตรง ๆ|บอกทีหลัง|เงียบ|แซว|ช่วยแก้",
+"นิสัยที่คนชมบ่อยสุด?|ใจดี|ตลก|ขยัน|ใจเย็น|ตรงต่อเวลา",
+"สิ่งที่ทำให้หงุดหงิดที่สุด?|รถติด|คนมาสาย|เน็ตช้า|อากาศร้อน|เสียงดัง",
+"เวลาเครียดทำอะไร?|กิน|นอน|ฟังเพลง|ดูหนัง|ออกไปเดินเล่น",
+"ชอบอยู่คนเดียวหรืออยู่กับคนอื่น?|อยู่คนเดียว|อยู่กับคนสนิท|กับเพื่อน|แล้วแต่อารมณ์|กับครอบครัว",
+"ถ้าย้อนเวลาได้อยากกลับไปช่วงไหน?|วัยเรียน|วัยเด็ก|มหาลัย|เมื่อวาน|ไม่อยากย้อน",
+"จำวันเกิดเพื่อนได้ไหม?|จำไม่ได้|เฟซบุ๊กเตือน|จำได้บางคน|จำได้|จดไว้",
+"เวลาดีใจทำท่าอะไร?|ยิ้ม|กระโดด|กรี๊ด|ยกมือ|รีบบอกเพื่อน",
+"เลือกระหว่างเงินกับเวลา?|เวลา|เงิน|ทั้งคู่|เงินก่อน|แล้วแต่ช่วง",
+"นิสัยที่อยากเลิก?|ผัดวันประกันพรุ่ง|นอนดึก|ติดมือถือ|กินจุบจิบ|ขี้ลืม",
+"วันหยุดตื่นกี่โมง?|10 โมง|9 โมง|เที่ยง|8 โมง|บ่าย",
+"ได้ยินเพลงติดหูจะทำยังไง?|ฮัมตาม|ร้องตาม|เปิดฟังซ้ำ|เต้น|รำคาญ",
+"เข้าห้องน้ำทำอะไร?|เล่นมือถือ|คิดเรื่องต่าง ๆ|ร้องเพลง|รีบออก|ดูข่าว",
+"เก็บของเก่าไว้ไหม?|เก็บบางอย่าง|เก็บหมด|ทิ้ง|ให้คนอื่น|เอาไปขาย",
+"เวลาหิวจะเป็นยังไง?|หงุดหงิด|หมดแรง|เงียบ|บ่น|กินทุกอย่าง",
+"เพื่อนขอยืมเงินจะให้ไหม?|ให้ถ้าไม่เยอะ|ให้|ขอเหตุผลก่อน|ไม่ให้|ให้แบบไม่หวังคืน",
+"คนที่โทรหาบ่อยที่สุด?|แม่|เพื่อนสนิท|แฟน|พ่อ|เพื่อนร่วมงาน",
+"ตอบแชทเร็วแค่ไหน?|ทันที|ไม่กี่นาที|เมื่อว่าง|ลืมตอบบ่อย|เป็นชั่วโมง",
+"ใช้อีโมจิตัวไหนบ่อยสุด?|หัวเราะ|ยิ้ม|หัวใจ|ไหว้|ร้องไห้",
+"ต้องพูดหน้าห้องรู้สึกยังไง?|ตื่นเต้น|เขิน|กลัว|เฉย ๆ|สนุก",
+"อะไรทำให้หลับสบายที่สุด?|แอร์เย็น|ที่เงียบ|หมอนนุ่ม|เหนื่อยมาก|ผ้าห่มหนา",
+"ตื่นกลางดึกทำอะไร?|ดูมือถือ|เข้าห้องน้ำ|ดื่มน้ำ|นอนต่อ|มองเพดาน",
+"โดนแซวจะทำยังไง?|หัวเราะ|แซวกลับ|เขิน|เงียบ|โกรธเล่น ๆ",
+"ของที่ซื้อเพราะอยากได้ ไม่ใช่จำเป็น?|เสื้อผ้า|ของกิน|แกดเจ็ต|ของสะสม|เครื่องสำอาง",
+"เหลือเวลาอีก 1 ชั่วโมงก่อนนอนจะทำอะไร?|เล่นมือถือ|ดูซีรีส์|อาบน้ำ|คุยกับคนสนิท|อ่านหนังสือ",
+"มีความสุขที่สุดตอนไหน?|ได้กินของอร่อย|ได้นอน|อยู่กับคนที่รัก|เงินเดือนออก|วันหยุด",
+"สิ่งที่ขาดไม่ได้ในชีวิต?|มือถือ|เงิน|ครอบครัว|อาหาร|อินเทอร์เน็ต",
+"ติดอยู่บนก้อนน้ำแข็งคนเดียวจะทำยังไง?|ตะโกนเรียก|โบกมือ|รอคนช่วย|ว่ายกลับ|นั่งร้องไห้",
+"ถ้าเป็นเพนกวินจะทำอะไรทั้งวัน?|ว่ายน้ำ|กินปลา|ไถลบนน้ำแข็ง|นอน|ยืนเบียดกัน",
+"ตั้งชื่อเพนกวินว่าอะไรดี?|ปิงปิง|เพนนี|น้องหิมะ|ตูตู้|ป๊อบ",
+"ไปขั้วโลกใต้ต้องเอาอะไรไป?|เสื้อกันหนาว|ถุงมือ|ผ้าพันคอ|กล้อง|โกโก้ร้อน",
+"ถ้าเจอเอเลียนจะทำอะไรก่อน?|ทักทาย|ตกใจ|ถ่ายรูป|วิ่งหนี|ยืนนิ่ง",
+"ถ้าไม่มีไฟฟ้า 1 วันจะทำอะไร?|นอน|จุดเทียน|นั่งคุยกัน|ออกไปข้างนอก|อยู่เฉย ๆ",
+"ถ้าเป็นสัตว์เลี้ยงของคนรวยจะเป็นอะไร?|แมว|หมา|ปลาทอง|นกแก้ว|เต่า",
+"ถ้าเปลี่ยนชื่อได้จะตั้งว่าอะไร?|ชื่อเดิม|ชื่อสั้น ๆ|ชื่อเท่ ๆ|ชื่อมงคล|ชื่อฝรั่ง",
+"ถ้ากินได้อย่างเดียวตลอดชีวิตจะเลือกอะไร?|ข้าวผัด|ไข่เจียว|กะเพรา|ก๋วยเตี๋ยว|พิซซ่า",
+"ฝนตกในงานแต่งจะทำยังไง?|เข้าที่ร่ม|บอกว่าเป็นมงคล|กางร่ม|ถ่ายรูป|เต้นต่อ",
+"ได้พลังวิเศษ 1 วันจะทำอะไร?|บินไปเที่ยว|ทำงานให้เสร็จ|ช่วยคน|แกล้งเพื่อน|นอน",
+"ตกเกาะร้างจะเอาอะไรไป 1 อย่าง?|น้ำ|มีด|ไฟแช็ก|มือถือ|เพื่อน",
+"มีหุ่นยนต์ 1 ตัวจะให้ทำอะไร?|ทำความสะอาดบ้าน|ทำอาหาร|ทำงานแทน|ซักผ้า|เป็นเพื่อนคุย",
+"ถ้าเป็นผีจะไปหลอกใครก่อน?|เพื่อนสนิท|ไม่หลอกใคร|คนที่ไม่ชอบ|ครอบครัว|คนแปลกหน้า",
+"เดินไปเจอประตูลับจะเปิดไหม?|เปิด|ไม่เปิด|ชวนเพื่อนมาด้วย|ถ่ายรูปก่อน|แอบมอง",
+"ถ้าคุยกับสัตว์ได้จะคุยกับตัวไหน?|แมว|หมา|นก|เพนกวิน|ปลา",
+"เป็นนายกฯ 1 วันจะทำอะไร?|ลดราคาของ|เพิ่มวันหยุด|แก้รถติด|ขึ้นเงินเดือน|ลาออก",
+"ไฟไหม้จะคว้าอะไรออกมาก่อน?|มือถือ|กระเป๋าตังค์|สัตว์เลี้ยง|เอกสารสำคัญ|ตัวเอง",
+"ถ้าเหาะได้จะไปไหนก่อน?|กลับบ้าน|ทะเล|ต่างประเทศ|ที่ทำงาน|ลอยบนฟ้า",
+"ถูกล็อกในห้างทั้งคืนจะทำอะไร?|กินของ|นอน|วิ่งเล่น|โทรขอความช่วยเหลือ|ถ่ายคลิป",
+"เจอคนหน้าเหมือนตัวเองจะทำยังไง?|ทักทาย|ถ่ายรูป|ตกใจ|เดินหนี|แอบดู",
+"ขนมชิ้นสุดท้ายหายไป ใครเอาไป?|คนในบ้าน|ตัวเอง|หมา|ไม่มีใครรู้|ผี",
+"จับฉลากได้ของที่ไม่ชอบจะทำยังไง?|ยิ้มรับไว้|แลกกับเพื่อน|ให้คนอื่น|เก็บไว้|เอาไปขาย",
+"โทรศัพท์ดังในโรงหนังจะทำยังไง?|รีบปิด|ก้มตัว|ออกไปรับ|ขอโทษคนรอบข้าง|ทำเป็นไม่ใช่ของเรา",
+"เหลือเวลา 5 นาทีก่อนออกจากบ้านจะทำอะไร?|เช็กของให้ครบ|ส่องกระจก|เล่นมือถือ|ดื่มน้ำ|นั่งพัก",
+"ถ้าให้สัตว์มาช่วยทำงานบ้าน จะเลือกตัวไหน?|ลิง|หมา|แมว|ช้าง|นกแก้ว",
+"ได้ไปอวกาศจะเอาอะไรไปด้วย?|กล้อง|อาหาร|มือถือ|เพื่อน|หมอน",
+"อากาศหนาวมากจะทำอะไร?|ห่มผ้า|ดื่มของร้อน|กอดกัน|นอน|ใส่เสื้อหลายชั้น",
+"ถ้าทำงานในฟาร์มจะเลือกงานไหน?|ให้อาหารสัตว์|รีดนมวัว|ปลูกผัก|ขับรถไถ|นั่งดูเฉย ๆ",
+"ฝันร้ายตื่นมาทำอะไร?|เปิดไฟ|ดื่มน้ำ|เล่นมือถือ|นอนต่อ|เล่าให้คนอื่นฟัง",
+"ถ้าเลือกสีรถได้จะเลือกสีอะไร?|ขาว|ดำ|เทา|แดง|น้ำเงิน",
+"สีที่ชอบที่สุด?|ฟ้า|ดำ|ขาว|ชมพู|เขียว",
+"เลขนำโชคของคุณ?|9|7|8|5|3",
+"เลือกตัวเลข 1 ถึง 10 มา 1 ตัว?|7|3|5|1|10",
+"ถ้าต้องวาดรูปสัตว์จะวาดอะไร?|แมว|หมา|ปลา|นก|เพนกวิน",
+"วาดรูปบ้านต้องมีอะไร?|ประตู|หน้าต่าง|หลังคา|ต้นไม้|ดวงอาทิตย์",
+"เลือกผลไม้ 1 อย่างไปเกาะร้าง?|มะพร้าว|กล้วย|แตงโม|ส้ม|มะม่วง",
+"เป่ายิ้งฉุบออกอะไรก่อน?|ค้อน|กระดาษ|กรรไกร|สลับไปมา|แล้วแต่",
+"โยนเหรียญจะออกอะไร?|หัว|ก้อย|ตั้ง|ไม่รู้|หาย",
+"เลือกของหวานให้ทั้งกลุ่ม?|ไอศกรีม|เค้ก|ผลไม้|ช็อกโกแลต|ขนมไทย",
+"ของที่ควรมีในตู้เย็นตลอด?|น้ำเปล่า|ไข่|นม|ผลไม้|เบียร์",
+"เครื่องใช้ไฟฟ้าที่ขาดไม่ได้?|ตู้เย็น|แอร์|พัดลม|ทีวี|เครื่องซักผ้า",
+"ของในห้องน้ำที่ใช้หมดเร็วที่สุด?|สบู่|ยาสีฟัน|แชมพู|ทิชชู่|น้ำยาล้างจาน",
+"วางรีโมททีวีไว้ที่ไหน?|บนโซฟา|บนโต๊ะ|ข้างหมอน|หาไม่เจอ|บนทีวี",
+"หมอนกี่ใบถึงจะนอนสบาย?|2 ใบ|1 ใบ|3 ใบ|4 ใบ|มีหมอนข้างด้วย",
+"สีผ้าปูที่นอนของคุณ?|ขาว|ฟ้า|เทา|ชมพู|ลายการ์ตูน",
+"เปิดไฟนอนไหม?|ปิดไฟ|เปิดไฟสลัว|เปิดไฟ|เปิดไฟห้องน้ำ|แล้วแต่",
+"ของที่วางข้างเตียงเสมอ?|มือถือ|น้ำ|แว่นตา|ที่ชาร์จ|ยาดม",
+"เวลาหาของไม่เจอจะทำยังไง?|หาซ้ำที่เดิม|เรียกคนช่วย|ยอมแพ้|รื้อบ้าน|โทรหาตัวเอง",
+"ใส่รองเท้าข้างไหนก่อน?|ขวา|ซ้าย|ไม่เคยสังเกต|พร้อมกัน|แล้วแต่",
+"บีบยาสีฟันตรงไหน?|ตรงกลาง|ปลายหลอด|ที่ไหนก็ได้|โคนหลอด|ใช้ที่บีบ",
+"ม้วนกระดาษทิชชู่แบบไหน?|ดึงออกด้านหน้า|ดึงออกด้านหลัง|ไม่สนใจ|วางเฉย ๆ|แล้วแต่",
+"กินพิซซ่าเริ่มจากตรงไหน?|ปลายแหลม|ขอบ|ตรงกลาง|กัดมั่ว|ตัดเป็นชิ้นเล็ก",
+"เปิดขวดน้ำอัดลมแล้วทำอะไรต่อ?|ดื่มเลย|เทใส่แก้ว|ใส่น้ำแข็ง|ส่งให้คนอื่น|ตั้งไว้ก่อน",
+"เวลาเดินขึ้นบันไดนับขั้นไหม?|ไม่นับ|นับ|นับบางที|นับในใจ|เหนื่อยเกินกว่าจะนับ",
+"ชอบนั่งตรงไหนบนรถเมล์?|ริมหน้าต่าง|ข้างหลัง|ข้างหน้า|ตรงไหนก็ได้|ยืน",
+"เจอคนรู้จักไกล ๆ จะทำยังไง?|โบกมือ|ยิ้ม|ทักทาย|แกล้งไม่เห็น|ก้มหน้า",
+"ยิ้มถ่ายรูปแบบไหน?|ยิ้มเห็นฟัน|ยิ้มปิดปาก|ชูสองนิ้ว|ทำหน้านิ่ง|ทำหน้าตลก",
+"ถ่ายเซลฟี่กี่รูปถึงจะพอใจ?|10 รูป|5 รูป|3 รูป|20 รูป|รูปเดียว",
+"ตั้งรหัสผ่านจากอะไร?|วันเกิด|ชื่อตัวเอง|เลขที่จำง่าย|ชื่อสัตว์เลี้ยง|จำไม่ได้แล้ว",
+"เก็บถุงกระดาษจากร้านไว้ไหม?|เก็บ|ทิ้ง|เก็บใบสวย ๆ|ให้คนอื่น|เอาไปใช้ต่อ",
+"เวลาโหลดเกมนาน ๆ ทำอะไร?|เล่นมือถือ|รอเฉย ๆ|ไปเข้าห้องน้ำ|กดซ้ำ|บ่น",
+"สแกนคิวอาร์โค้ดพลาดกี่ครั้ง?|1 ครั้ง|2 ครั้ง|ไม่เคยพลาด|หลายครั้ง|3 ครั้ง",
+"เวลาแบตมือถือจะหมดรู้สึกยังไง?|กังวล|รีบหาที่ชาร์จ|เฉย ๆ|ปิดแอป|ยืมเพื่อน",
+"กดปุ่มลิฟต์กี่ครั้ง?|1 ครั้ง|2 ครั้ง|กดรัว ๆ|จนกว่าจะมา|ให้คนอื่นกด",
+"ซื้อของแล้วเอาใบเสร็จไหม?|เอา|ไม่เอา|เอาแล้วทิ้ง|เก็บไว้ในกระเป๋า|แล้วแต่",
+"เวลาฟังเพลงเปิดเสียงระดับไหน?|กลาง ๆ|ดัง|เบา|ดังสุด|พอได้ยิน",
+"ชาร์จมือถือข้ามคืนไหม?|ชาร์จ|ไม่ชาร์จ|บางคืน|ชาร์จตอนเช้า|ชาร์จตลอดเวลา",
+"เวลาใครขอถ่ายรูปให้ จะถ่ายกี่รูป?|หลายรูป|3 รูป|1 รูป|5 รูป|ถ่ายจนกว่าจะพอใจ",
+"ไปงานเลี้ยงนั่งตรงไหน?|ข้างเพื่อนสนิท|มุมห้อง|ใกล้อาหาร|ตรงไหนก็ได้|ใกล้ประตู",
+"ได้ของขวัญจะแกะเลยไหม?|แกะเลย|เก็บไว้แกะทีหลัง|แกะอย่างระวัง|ถามก่อน|เขย่าดูก่อน",
+"เวลาร้องเพลงในห้องน้ำ ร้องเพลงอะไร?|เพลงที่ติดหู|เพลงเก่า|เพลงรัก|ฮัมเฉย ๆ|ไม่ร้อง",
+"วันปีใหม่ทำอะไร?|อยู่กับครอบครัว|เที่ยว|นอน|ดูเคาต์ดาวน์|กินข้าว",
+"สงกรานต์ทำอะไร?|เล่นน้ำ|รดน้ำดำหัว|กลับบ้าน|อยู่บ้านเฉย ๆ|เที่ยว",
+"ลอยกระทงไปกับใคร?|ครอบครัว|เพื่อน|แฟน|ไม่ได้ไป|คนเดียว",
+"ของขวัญปีใหม่ที่อยากได้?|เงิน|ของกิน|ของใช้|บัตรกำนัล|วันหยุด",
+"ตรุษจีนได้อั่งเปาเท่าไหร่?|ไม่ได้รับ|500|1000|100|หลายพัน",
+"วันวาเลนไทน์ทำอะไร?|อยู่บ้าน|กินข้าวกับแฟน|ทำงาน|นอน|ออกไปเที่ยว",
+"ปีใหม่ตั้งปณิธานว่าอะไร?|ลดน้ำหนัก|เก็บเงิน|ออกกำลังกาย|นอนเร็วขึ้น|ไม่ตั้ง",
+"วันแม่ให้อะไรแม่?|ดอกมะลิ|เงิน|กอด|พาไปกินข้าว|ของขวัญ",
+"เวลามีงานรวมญาติรู้สึกยังไง?|เฉย ๆ|สนุก|เกร็ง|อยากกลับบ้าน|หิว",
+"ของที่ต้องเตรียมตอนไปงานบวช?|ซองเงิน|ชุดสุภาพ|ดอกไม้|ร่ม|ของขวัญ",
+"กีฬาที่เล่นบ่อยที่สุด?|เดิน|วิ่ง|แบดมินตัน|ฟุตบอล|ว่ายน้ำ",
+"ออกกำลังกายบ่อยแค่ไหน?|สัปดาห์ละครั้ง|นาน ๆ ที|ทุกวัน|3 วันครั้ง|ไม่เคย",
+"ไปฟิตเนสทำอะไรก่อน?|วิ่งลู่|ยืดเส้น|ยกน้ำหนัก|ถ่ายรูป|เดินดูก่อน",
+"กีฬาที่ดูสนุกที่สุด?|ฟุตบอล|วอลเลย์บอล|แบดมินตัน|มวย|บาสเกตบอล",
+"เชียร์ทีมชาติไทยกีฬาอะไร?|วอลเลย์บอล|ฟุตบอล|แบดมินตัน|มวย|ตะกร้อ",
+"วิ่งได้กี่กิโลเมตรถึงจะหอบ?|1 กิโลเมตร|2 กิโลเมตร|500 เมตร|5 กิโลเมตร|ยังไม่ทันวิ่ง",
+"ว่ายน้ำเป็นไหม?|เป็น|ไม่เป็น|เป็นนิดหน่อย|ลอยตัวได้|กลัวน้ำ",
+"ขี่จักรยานครั้งสุดท้ายเมื่อไหร่?|นานมาก|ปีที่แล้ว|เดือนนี้|ตอนเด็ก|ทุกวัน",
+"ถ้าต้องเลือกกีฬาให้ลูกเล่น?|ว่ายน้ำ|ฟุตบอล|แบดมินตัน|เทควันโด|บาสเกตบอล",
+"อุปกรณ์ออกกำลังกายที่ซื้อแล้วไม่ได้ใช้?|ดัมเบล|เสื่อโยคะ|ฮูลาฮูป|ลู่วิ่ง|ยางยืด"
+];
+var WILD=["ไม่รู้","อะไรก็ได้","แล้วแต่","ตามเพื่อน","ปลา","น้ำแข็ง","หิมะ","ดวงจันทร์","หมูปิ้ง","กล้วย","เพนกวิน","ลูกชิ้น"];
+var QBANK=[];
+(function(){for(var i=0;i<QRAW.length;i++){var p=String(QRAW[i]).split('|');if(p.length<2)continue;QBANK.push({i:QBANK.length,q:p[0],a:p.slice(1)});}})();
+
+var LS_SEEN='huddle_seen_v1';
+function loadSeen(){try{var v=JSON.parse(localStorage.getItem(LS_SEEN));return (v&&v.length)?v:[];}catch(e){return [];}}
+function saveSeen(a){try{localStorage.setItem(LS_SEEN,JSON.stringify(a.slice(-160)));}catch(e){}}
+function pickQuestion(st){
+  var used=st.used||[],i,pool=[],fresh=[],seen=loadSeen();
+  for(i=0;i<QBANK.length;i++)if(used.indexOf(QBANK[i].i)<0)pool.push(QBANK[i]);
+  if(!pool.length){st.used=[];pool=QBANK.slice();}
+  for(i=0;i<pool.length;i++)if(seen.indexOf(pool[i].i)<0)fresh.push(pool[i]);
+  var src=fresh.length?fresh:pool,q=src[Math.floor(Math.random()*src.length)];
+  seen.push(q.i);saveSeen(seen);
+  return q;
+}
+
+/* ================= 5. STATE ================= */
+var WIN_TOKENS=8,ROUND_MS=75000,MAX_P=20,MIN_P=4;
+var BOT_NAMES=["ปิงปิง","ตูตู้","น้องหิมะ","พี่น้ำแข็ง","ลุงขั้วโลก","ป้าเกล็ด","เจ้าตุ้ย","น้องเตาะแตะ","คุณทักซิโด้","ยายปลาทู",
+"เจ้าครีบ","น้องโกโก้","พี่ไถล","ลุงวาฬ","น้องมิ้นท์","เจ้าเบียด","พี่ปุยฝ้าย","ป้าหนาว","น้องปุย","เจ้าป๊อบ"];
+var G={mode:null,isHost:false,code:'',myId:null,myName:'',state:null,curQ:null,peer:null,conns:{},connPid:{},hostConn:null,
+  lastSeq:-1,myAnswer:'',myAnswerRound:-1,lastResend:0,pidSeq:0,botLevel:1,pingMs:null,lastPingSent:0,roundTimer:null,botTimers:[],
+  revealTimer:null,answerRetry:null,localDeadline:0,phaseKey:'',revealKey:'',reconnectTries:0,connected:false};
+
+function mkPlayer(id,name,isBot,col){return {id:id,name:name,isBot:!!isBot,col:col||SCARF[0],tokens:0,lone:false,connected:true,submitted:false,answer:null,conf:isBot?(0.35+Math.random()*0.5):0};}
+function nextPlayer(name,isBot){G.pidSeq++;return mkPlayer('p'+G.pidSeq,name,isBot,SCARF[(G.pidSeq-1)%SCARF.length]);}
+function newState(players){return {seq:0,phase:'lobby',round:0,question:'',players:players,result:null,winnerId:null,used:[],target:WIN_TOKENS};}
+function byId(id){var st=G.state;if(!st)return null;for(var i=0;i<st.players.length;i++)if(st.players[i].id===id)return st.players[i];return null;}
+function me(){return byId(G.myId);}
+
+/* ================= 6. SCORING (pure) ================= */
+function computeResult(players){
+  var subs=[],i,map=Object.create(null),order=[],k;
+  for(i=0;i<players.length;i++){var p=players[i];if(p.submitted&&norm(p.answer)!=='')subs.push(p);}
+  for(i=0;i<subs.length;i++){
+    k=norm(subs[i].answer);
+    if(!map[k]){map[k]={key:k,label:subs[i].answer,ids:[],count:0};order.push(k);}
+    map[k].ids.push(subs[i].id);map[k].count++;
+  }
+  var groups=[];for(i=0;i<order.length;i++)groups.push(map[order[i]]);
+  groups.sort(function(a,b){return b.count-a.count;});
+  var majorityKey=null;
+  if(groups.length){
+    var max=groups[0].count,tops=0;
+    for(i=0;i<groups.length;i++)if(groups[i].count===max)tops++;
+    if(tops===1&&max>=2)majorityKey=groups[0].key;
+  }
+  var loneTo=null;
+  if(majorityKey){
+    var singles=[];
+    for(i=0;i<groups.length;i++)if(groups[i].count===1&&groups[i].key!==majorityKey)singles.push(groups[i]);
+    if(singles.length===1)loneTo=singles[0].ids[0];
+  }
+  return {groups:groups,majorityKey:majorityKey,loneTo:loneTo,noMajority:!majorityKey};
+}
+
+/* ================= 7. HOST FLOW ================= */
+function clearBotTimers(){for(var i=0;i<G.botTimers.length;i++)clearTimeout(G.botTimers[i]);G.botTimers=[];}
+function startGame(){
+  var st=G.state;if(!st)return;
+  if(st.players.length<MIN_P){toast('ต้องมีผู้เล่นอย่างน้อย '+MIN_P+' คน');return;}
+  if(st.players.length>MAX_P){toast('ผู้เล่นเกิน '+MAX_P+' คน');return;}
+  for(var i=0;i<st.players.length;i++){st.players[i].tokens=0;st.players[i].lone=false;}
+  st.used=[];st.round=0;st.winnerId=null;st.target=WIN_TOKENS;st.result=null;
+  G.phaseKey='';G.revealKey='';$('confetti').innerHTML='';
+  show('s-game');startRound();
+}
+function startRound(){
+  var st=G.state;if(!st)return;
+  clearBotTimers();clearTimeout(G.roundTimer);
+  st.round++;
+  var q=pickQuestion(st);
+  G.curQ=q;st.used.push(q.i);st.question=q.q;st.phase='answering';st.result=null;
+  G.myAnswer='';G.myAnswerRound=-1;
+  for(var i=0;i<st.players.length;i++){st.players[i].submitted=false;st.players[i].answer=null;}
+  bcast();render();scheduleBots();
+  G.roundTimer=setTimeout(safe(function(){if(G.state&&G.state.phase==='answering'){toast('หมดเวลา! เปิดคำตอบเลย');doReveal();}}),ROUND_MS+600);
+}
+function scheduleBots(){
+  var st=G.state;if(!st)return;
+  for(var i=0;i<st.players.length;i++){
+    (function(p){
+      if(!p.isBot)return;
+      var r=st.round;
+      G.botTimers.push(setTimeout(safe(function(){
+        if(!G.state||G.state.round!==r||G.state.phase!=='answering')return;
+        submitAnswer(p.id,botAnswer(p),r); /* botAnswer reads ONLY the question option pool — never other answers */
+      }),1100+Math.random()*4200));
+    })(st.players[i]);
+  }
+}
+function botAnswer(p){
+  var opts=(G.curQ&&G.curQ.a)?G.curQ.a:[];
+  if(!opts.length)return rnd(WILD);
+  var lvAdj=[-0.16,0,0.16][G.botLevel]||0;
+  var c=clamp((p.conf||0.6)+lvAdj,0.12,0.97);
+  if(Math.random()<(1-c)*0.16)return rnd(WILD);
+  var r=0.28+(1-c)*0.55,w=[],tot=0,i;
+  for(i=0;i<opts.length;i++){var v=Math.pow(r,i);w.push(v);tot+=v;}
+  var x=Math.random()*tot;
+  for(i=0;i<opts.length;i++){x-=w[i];if(x<=0)return opts[i];}
+  return opts[0];
+}
+function submitAnswer(pid,text,round){
+  var st=G.state;
+  if(!st||st.phase!=='answering')return;
+  if(typeof round==='number'&&round!==st.round)return;
+  var p=byId(pid);if(!p||p.submitted)return;
+  var v=String(text==null?'':text).trim().slice(0,28);if(!v)return;
+  p.answer=v;p.submitted=true;
+  if(pid===G.myId)sfx('submit');
+  bcast();render();checkAllSubmitted();
+}
+function checkAllSubmitted(){
+  var st=G.state;if(!st||st.phase!=='answering')return;
+  var need=0,got=0;
+  for(var i=0;i<st.players.length;i++){var p=st.players[i];if(p.isBot||p.connected){need++;if(p.submitted)got++;}}
+  if(need>0&&got>=need)setTimeout(safe(doReveal),350);
+}
+function doReveal(){
+  var st=G.state;if(!st||st.phase!=='answering')return;
+  clearTimeout(G.roundTimer);clearBotTimers();
+  var res=computeResult(st.players),i,j,p,gained=[];
+  if(res.majorityKey){
+    for(i=0;i<res.groups.length;i++){
+      if(res.groups[i].key!==res.majorityKey)continue;
+      for(j=0;j<res.groups[i].ids.length;j++){p=byId(res.groups[i].ids[j]);if(p){p.tokens++;gained.push(p.id);}}
+    }
+  }
+  if(res.loneTo){for(i=0;i<st.players.length;i++)st.players[i].lone=(st.players[i].id===res.loneTo);}
+  st.result={groups:res.groups,majorityKey:res.majorityKey,loneTo:res.loneTo,noMajority:res.noMajority,gained:gained};
+  st.phase='reveal';
+  checkWin();
+  bcast();render();
+}
+function checkWin(){
+  var st=G.state,i,cands=[],max=0,top=[];
+  for(i=0;i<st.players.length;i++){var p=st.players[i];if(p.tokens>=st.target&&!p.lone)cands.push(p);}
+  if(!cands.length)return;
+  for(i=0;i<cands.length;i++)if(cands[i].tokens>max)max=cands[i].tokens;
+  for(i=0;i<cands.length;i++)if(cands[i].tokens===max)top.push(cands[i]);
+  if(top.length===1){st.winnerId=top[0].id;st.phase='over';}
+  else{st.target=max+1;st.tieNote=max;}
+}
+function nextRound(){var st=G.state;if(!st||st.phase!=='reveal')return;startRound();}
+
+/* ================= 8. NETWORK (host-authoritative, event-based) ================= */
+function peerIdFor(code){return 'huddleup2026-'+code;}
+function genCode(){var A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',s='';for(var i=0;i<5;i++)s+=A.charAt(Math.floor(Math.random()*A.length));return s;}
+function ensurePeerLib(cb){
+  if(typeof window.Peer!=='undefined'){cb(true);return;}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+  s.onload=function(){cb(typeof window.Peer!=='undefined');};
+  s.onerror=function(){cb(false);};
+  document.head.appendChild(s);
+}
+function safeSend(conn,obj){try{if(conn&&conn.open)conn.send(obj);}catch(e){}}
+function sanitize(st){
+  var reveal=(st.phase==='reveal'||st.phase==='over'),ps=[];
+  for(var i=0;i<st.players.length;i++){
+    var p=st.players[i];
+    ps.push({id:p.id,name:p.name,isBot:p.isBot,col:p.col,tokens:p.tokens,lone:p.lone,connected:p.connected,submitted:p.submitted,answer:reveal?p.answer:null});
+  }
+  return {seq:st.seq,phase:st.phase,round:st.round,question:st.question,players:ps,result:reveal?st.result:null,winnerId:st.winnerId,target:st.target};
+}
+function bcast(){
+  var st=G.state;if(!st)return;
+  st.seq++;
+  if(G.mode!=='host')return;
+  var msg={t:'state',st:sanitize(st)};
+  for(var k in G.conns)if(Object.prototype.hasOwnProperty.call(G.conns,k))safeSend(G.conns[k],msg);
+}
+function createRoom(name){
+  G.myName=name;
+  ensurePeerLib(function(ok){
+    if(!ok){toast('โหลดระบบออนไลน์ไม่สำเร็จ กรุณาเช็กอินเทอร์เน็ต');$('netHint').textContent='⚠️ เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่ หรือเล่นกับบอทแทน';return;}
+    toast('กำลังสร้างห้อง...');tryHost(name,0);
+  });
+}
+function tryHost(name,attempt){
+  if(attempt>4){toast('สร้างห้องไม่สำเร็จ ลองใหม่อีกครั้ง');return;}
+  var code=genCode(),peer;
+  destroyPeer();
+  try{peer=new Peer(peerIdFor(code),{debug:0});}catch(e){window.__gameErr('Peer: '+e.message);return;}
+  G.peer=peer;
+  var settled=false;
+  peer.on('open',safe(function(){
+    if(settled)return;settled=true;
+    G.mode='host';G.isHost=true;G.code=code;G.connected=true;G.pidSeq=0;
+    var host=nextPlayer(name,false);
+    G.myId=host.id;G.state=newState([host]);
+    toast('สร้างห้องสำเร็จ! รหัส '+code);sfx('join');
+    show('s-lobby');render();
+  }));
+  peer.on('connection',safe(function(conn){setupHostConn(conn);}));
+  peer.on('error',safe(function(err){
+    var ty=(err&&err.type)||'';
+    if(!settled&&ty==='unavailable-id'){settled=true;tryHost(name,attempt+1);return;}
+    if(ty==='peer-unavailable')return;
+    if(!settled){settled=true;toast('เชื่อมต่อไม่สำเร็จ: '+ty);}
+    else toast('สัญญาณมีปัญหา: '+ty);
+  }));
+  peer.on('disconnected',safe(function(){if(G.peer===peer&&!peer.destroyed){try{peer.reconnect();}catch(e){}}}));
+}
+function setupHostConn(conn){
+  conn.on('data',safe(function(d){onHostData(conn,d);}));
+  conn.on('close',safe(function(){onHostConnClose(conn);}));
+  conn.on('error',safe(function(){onHostConnClose(conn);}));
+}
+function onHostConnClose(conn){
+  var pid=G.connPid[conn.peer];
+  delete G.conns[conn.peer];delete G.connPid[conn.peer];
+  if(!pid||!G.state)return;
+  var st=G.state,p=byId(pid);if(!p)return;
+  if(st.phase==='lobby'){
+    for(var i=0;i<st.players.length;i++)if(st.players[i].id===pid){st.players.splice(i,1);break;}
+    toast(p.name+' ออกจากห้อง');
+  }else{p.connected=false;toast(p.name+' หลุดการเชื่อมต่อ');}
+  bcast();render();
+  if(st.phase==='answering')checkAllSubmitted();
+}
+function onHostData(conn,d){
+  if(!d||typeof d!=='object')return;
+  if(d.t==='ping'){safeSend(conn,{t:'pong',ts:d.ts});return;}
+  if(d.t==='join'){handleJoin(conn,d);return;}
+  var pid=G.connPid[conn.peer];if(!pid)return;
+  if(d.t==='answer'){submitAnswer(pid,d.answer,d.round);return;}
+  if(d.t==='bye')onHostConnClose(conn);
+}
+function handleJoin(conn,d){
+  var st=G.state;if(!st)return;
+  var name=String(d.name||'').trim().slice(0,12)||'ผู้เล่น',i,p=null;
+  for(i=0;i<st.players.length;i++){
+    if(!st.players[i].isBot&&st.players[i].id!==G.myId&&st.players[i].name.toLowerCase()===name.toLowerCase()){p=st.players[i];break;}
+  }
+  if(p){p.connected=true;toast(p.name+' กลับเข้ามาแล้ว');}
+  else{
+    if(name.toLowerCase()===(G.myName||'').toLowerCase()){safeSend(conn,{t:'reject',reason:'ชื่อนี้ซ้ำกับโฮสต์ กรุณาเปลี่ยนชื่อ'});return;}
+    if(st.phase!=='lobby'){safeSend(conn,{t:'reject',reason:'เกมเริ่มไปแล้ว เข้าได้เฉพาะผู้เล่นเดิม (ชื่อเดิม)'});return;}
+    if(st.players.length>=MAX_P){safeSend(conn,{t:'reject',reason:'ห้องเต็มแล้ว (สูงสุด 20 คน)'});return;}
+    p=nextPlayer(name,false);st.players.push(p);
+    toast(name+' เข้าร่วมฝูง');sfx('join');
+  }
+  for(var k in G.connPid){
+    if(Object.prototype.hasOwnProperty.call(G.connPid,k)&&G.connPid[k]===p.id&&k!==conn.peer){
+      var old=G.conns[k];delete G.connPid[k];delete G.conns[k];
+      try{if(old)old.close();}catch(e){}
+    }
+  }
+  G.conns[conn.peer]=conn;G.connPid[conn.peer]=p.id;
+  safeSend(conn,{t:'welcome',id:p.id,code:G.code});
+  bcast();render();
+}
+function joinRoom(code,name){
+  G.myName=name;G.code=code;
+  ensurePeerLib(function(ok){
+    if(!ok){toast('โหลดระบบออนไลน์ไม่สำเร็จ');show('s-online');return;}
+    clientConnect(true);
+  });
+}
+function clientConnect(first){
+  destroyPeer();
+  var peer;
+  try{peer=new Peer(null,{debug:0});}catch(e){window.__gameErr('Peer: '+e.message);return;}
+  G.peer=peer;G.mode='client';G.isHost=false;
+  if(first)toast('กำลังเชื่อมต่อห้อง '+G.code+'...');
+  peer.on('open',safe(function(){
+    var conn;
+    try{conn=peer.connect(peerIdFor(G.code),{reliable:true});}catch(e){toast('เชื่อมต่อไม่สำเร็จ');return;}
+    G.hostConn=conn;
+    conn.on('open',safe(function(){
+      if(conn!==G.hostConn)return;
+      G.connected=true;G.reconnectTries=0;
+      safeSend(conn,{t:'join',name:G.myName});
+      toast('เชื่อมต่อสำเร็จ!');sfx('join');render();
+    }));
+    conn.on('data',safe(function(d){if(conn===G.hostConn)onClientData(d);}));
+    conn.on('close',safe(function(){if(conn===G.hostConn)onClientClose();}));
+    conn.on('error',safe(function(){if(conn===G.hostConn)onClientClose();}));
+  }));
+  peer.on('error',safe(function(err){
+    if(G.peer!==peer)return;
+    var ty=(err&&err.type)||'';
+    if(ty==='peer-unavailable'){
+      if(G.state&&G.state.phase!=='lobby'){onClientClose();return;}
+      toast('ไม่พบห้องนี้ ตรวจสอบรหัสอีกครั้ง');G.mode=null;destroyPeer();show('s-online');return;
+    }
+    toast('ปัญหาการเชื่อมต่อ: '+ty);
+  }));
+}
+function onClientData(d){
+  if(!d||typeof d!=='object')return;
+  if(d.t==='pong'){G.pingMs=Date.now()-d.ts;return;}
+  if(d.t==='welcome'){G.myId=d.id;G.code=d.code||G.code;return;}
+  if(d.t==='reject'){toast(d.reason||'เข้าร่วมไม่ได้',3600);G.mode=null;destroyPeer();show('s-online');return;}
+  if(d.t!=='state')return;
+  var st=d.st;
+  if(!st||typeof st.seq!=='number')return;
+  if(st.seq<=G.lastSeq)return;              /* duplicate / out-of-order guard */
+  G.lastSeq=st.seq;G.state=st;
+  if(st.phase==='lobby'){if(!isShown('s-lobby'))show('s-lobby');}
+  else if(!isShown('s-game')&&!(st.phase==='over'&&isShown('s-win')))show('s-game');
+  if(st.phase==='answering'&&G.myAnswer&&G.myAnswerRound===st.round){
+    var m=me();
+    if(m&&!m.submitted&&Date.now()-G.lastResend>1000){G.lastResend=Date.now();safeSend(G.hostConn,{t:'answer',answer:G.myAnswer,round:st.round});}
+  }
+  render();
+}
+function onClientClose(){
+  if(G.mode!=='client')return;
+  G.connected=false;G.pingMs=null;render();
+  if(G.reconnectTries>8){toast('เชื่อมต่อใหม่ไม่สำเร็จ ลองเข้าห้องใหม่ด้วยชื่อเดิม',4000);return;}
+  G.reconnectTries++;
+  toast('การเชื่อมต่อหลุด — กำลังเชื่อมต่อใหม่ ('+G.reconnectTries+')');
+  setTimeout(safe(function(){if(G.mode==='client'&&!G.connected)clientConnect(false);}),1600);
+}
+function destroyPeer(){
+  var hc=G.hostConn,pr=G.peer;
+  G.hostConn=null;G.peer=null;
+  try{if(hc){safeSend(hc,{t:'bye'});hc.close();}}catch(e){}
+  for(var k in G.conns){if(Object.prototype.hasOwnProperty.call(G.conns,k)){try{G.conns[k].close();}catch(e){}}}
+  try{if(pr)pr.destroy();}catch(e){}
+  G.conns={};G.connPid={};
+}
+function clientSubmit(text){
+  var st=G.state;if(!st)return;
+  G.myAnswer=text;G.myAnswerRound=st.round;
+  var round=st.round,send=function(){safeSend(G.hostConn,{t:'answer',answer:text,round:round});};
+  send();sfx('submit');
+  var tries=0;
+  clearInterval(G.answerRetry);
+  G.answerRetry=setInterval(safe(function(){
+    tries++;var m=me();
+    if(!G.state||G.state.phase!=='answering'||G.state.round!==round||(m&&m.submitted)||tries>8){clearInterval(G.answerRetry);return;}
+    send();
+  }),1300);
+  render();
+}
+
+/* ================= 9. RENDER ================= */
+function show(id){
+  var l=document.querySelectorAll('.screen');
+  for(var i=0;i<l.length;i++)l[i].classList.remove('show');
+  var el=$(id);if(el)el.classList.add('show');
+  document.body.setAttribute('data-screen',id);
+}
+function render(){try{renderTop();renderScreen();}catch(e){window.__gameErr('render: '+e.message);}}
+function renderTop(){
+  var st=G.state,online=(G.mode==='host'||G.mode==='client');
+  $('codeChip').style.display=online?'inline-flex':'none';
+  $('codeText').textContent=G.code||'-----';
+  $('roundChip').style.display=(isShown('s-game')&&st)?'inline-flex':'none';
+  if(st)$('roundText').textContent=String(st.round||1);
+  $('pingChip').style.display=online?'inline-flex':'none';
+  if(online){
+    var dot=$('pingDot'),txt=$('pingText');
+    if(G.mode==='host'){var n=0;for(var k in G.conns)if(Object.prototype.hasOwnProperty.call(G.conns,k))n++;dot.className='dot';txt.textContent='โฮสต์ • '+n;}
+    else if(!G.connected){dot.className='dot bad';txt.textContent='หลุด';}
+    else if(G.pingMs==null){dot.className='dot mid';txt.textContent='...';}
+    else{dot.className='dot'+(G.pingMs>260?' bad':(G.pingMs>120?' mid':''));txt.textContent=G.pingMs+'ms';}
+  }
+}
+function renderScreen(){if(isShown('s-lobby'))renderLobby();else if(isShown('s-game'))renderGame();}
+function renderLobby(){
+  var st=G.state;
+  var code=(G.code||'-----').split(''),ct='';
+  for(var c=0;c<5;c++)ct+='<span>'+esc(code[c]||'-')+'</span>';
+  if($('lobbyCode').getAttribute('data-c')!==G.code){$('lobbyCode').innerHTML=ct;$('lobbyCode').setAttribute('data-c',G.code||'');}
+  if(!st)return;
+  $('lobbyCount').textContent='ผู้เล่น '+st.players.length+'/'+MAX_P;
+  $('lobbyRole').textContent=G.isHost?'คุณคือโฮสต์':'ผู้เล่น';
+  var h='';
+  for(var i=0;i<st.players.length;i++){
+    var p=st.players[i];
+    h+='<div class="lp">'+peng(p.col,{mood:p.id===G.myId?'happy':'idle'})+'<span>'+esc(p.name)+(p.isBot?' 🤖':'')+'</span>'+(p.id===G.myId?'<span style="color:var(--coral2)">(คุณ)</span>':'')+'</div>';
+  }
+  $('lobbyList').innerHTML=h;
+  $('hostTools').style.display=G.isHost?'block':'none';
+  $('guestWait').style.display=G.isHost?'none':'block';
+  var b=$('btnStartGame');
+  b.disabled=st.players.length<MIN_P;
+  b.textContent=st.players.length<MIN_P?('🐧 เริ่มเกม (ต้องการอีก '+(MIN_P-st.players.length)+' คน)'):'🐧 เริ่มเกม';
+}
+function renderGame(){
+  var st=G.state;if(!st)return;
+  var strip=$('playerStrip'),n=st.players.length,h='',i,tg=st.target||WIN_TOKENS;
+  strip.className=n>12?'tiny':(n>6?'small':'');
+  $('colCount').textContent=n+' ตัว';
+  var revealed=(st.phase==='reveal'||st.phase==='over');
+  for(i=0;i<n;i++){
+    var p=st.players[i];
+    var gain=!!(revealed&&st.result&&st.result.gained&&st.result.gained.indexOf(p.id)>=0);
+    var cls='pl'+(p.id===G.myId?' me':'')+(p.lone?' lone':'')+((!p.connected&&!p.isBot)?' off':'')+(gain&&!p.lone?' gain':'');
+    var pct=Math.min(100,Math.round(p.tokens/tg*100));
+    h+='<div class="'+cls+'">'+(p.isBot?'<span class="bt">🤖</span>':'')+
+       '<div class="av">'+peng(p.col,{mood:p.lone?'sad':(gain?'happy':'idle')})+(p.lone?'<span class="flagb">'+FLAG+'</span>':'')+'</div>'+
+       '<div class="inf"><div class="nm">'+esc(p.name)+(p.id===G.myId?' (คุณ)':'')+'</div>'+
+       '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
+       '<div class="fs">'+FISH+'<b>'+p.tokens+'</b><small>/'+tg+'</small></div></div>'+
+       (st.phase==='answering'?'<span class="tick'+(p.submitted?' ok':'')+'"></span>':'')+'</div>';
+  }
+  strip.innerHTML=h;
+  $('qTag').textContent='คำถามรอบที่ '+st.round;
+  $('qGoal').innerHTML='เป้าหมาย '+FISH+' '+tg+' ตัว'+(tg>WIN_TOKENS?' (ต่อเวลาเพราะเสมอ!)':'');
+  $('qText').textContent=st.question||'...';
+  var mp=me(),answering=(st.phase==='answering');
+  var iSub=!!(mp&&mp.submitted)||(G.mode==='client'&&!!G.myAnswer&&G.myAnswerRound===st.round);
+  if(answering)G.revealKey='';
+  $('answerBox').style.display=(answering&&!iSub)?'block':'none';
+  $('waitBox').style.display=(answering&&iSub)?'block':'none';
+  $('revealBox').style.display=revealed?'flex':'none';
+  $('timerChip').style.display=answering?'block':'none';
+  if(answering&&iSub){
+    var missing=0,ph='';
+    for(i=0;i<n;i++){
+      var q=st.players[i];
+      if(!q.connected&&!q.isBot)continue;
+      if(!q.submitted)missing++;
+      ph+='<span class="pill'+(q.submitted?' ok':'')+'" style="--c:'+q.col+'"><i></i>'+(q.submitted?'✓ ':'⏳ ')+esc(q.name)+'</span>';
+    }
+    $('waitSub').textContent=missing?('รอเพื่อนอีก '+missing+' คน...'):'กำลังเปิดคำตอบ...';
+    $('myAnsShow').textContent='“'+((mp&&mp.answer)||G.myAnswer||'—')+'”';
+    $('subList').innerHTML=ph;
+    var wp=$('waitPg'),wc=mp?mp.col:SCARF[0];
+    if(wp.getAttribute('data-c')!==wc){wp.innerHTML=peng(wc,{mood:'happy',cls:'flap'});wp.setAttribute('data-c',wc);}
+  }
+  if(revealed)renderReveal();
+  renderBottom();
+  var key=st.phase+'#'+st.round+'#'+st.question;
+  if(key!==G.phaseKey){G.phaseKey=key;onPhaseEnter(st);}
+}
+function renderReveal(){
+  var st=G.state,res=st.result,grid=$('revealGrid');
+  if(!res){grid.innerHTML='';return;}
+  var rk=st.round+'|'+st.question;
+  if(G.revealKey===rk)return;
+  G.revealKey=rk;
+  var h='',i,j,total=0;
+  for(i=0;i<res.groups.length;i++){
+    var g=res.groups[i],isMaj=(g.key===res.majorityKey),isLone=(!!res.loneTo&&g.count===1&&g.ids[0]===res.loneTo);
+    total+=g.count;
+    var mem='';
+    for(j=0;j<g.ids.length;j++){var p=byId(g.ids[j]);if(p)mem+='<span class="mc" style="--c:'+p.col+'"><i></i><span>'+esc(p.name)+'</span></span>';}
+    h+='<div class="grp'+(isMaj?' maj':'')+(isLone?' lone':'')+(!isMaj&&!isLone&&res.majorityKey?' dim':'')+'" style="animation-delay:'+(Math.min(i,8)*0.04)+'s">'+
+       '<div class="gh"><span class="ga">'+esc(g.label)+'</span><span class="gc">×'+g.count+'</span></div>'+
+       '<div class="gm">'+mem+'</div>'+
+       (isMaj?'<div class="tag">'+FISH+' ฝูงใหญ่! ได้ปลาคนละ 1 ตัว</div>':'')+
+       (isLone?'<div class="tag"><span style="width:18px;height:18px;display:inline-block">'+FLAG+'</span> ตอบแหวกคนเดียว — ติดแพน้ำแข็ง!</div>':'')+
+       '</div>';
+  }
+  if(!h)h='<div class="hint" style="width:100%">ไม่มีใครส่งคำตอบในรอบนี้</div>';
+  grid.innerHTML=h;
+  var sum=$('revealSummary');sum.classList.remove('show');sum.innerHTML='';
+  var txt;
+  if(res.noMajority)txt='🌬️ <span class="big">ไม่มีฝูงใหญ่!</span> ฝูงใหญ่สุดเท่ากัน รอบนี้ไม่มีใครได้ปลาและไม่มีใครติดแพ';
+  else{
+    var cnt=0;for(i=0;i<res.groups.length;i++)if(res.groups[i].key===res.majorityKey)cnt=res.groups[i].count;
+    txt='🐟 <span class="big">ฝูงใหญ่ '+cnt+' คน ได้ปลาคนละ 1 ตัว!</span>';
+    if(res.loneTo){var lp=byId(res.loneTo);txt+='<br><span class="lo">🚩 '+esc(lp?lp.name:'')+' ลอยไปกับแพน้ำแข็งเดียวดาย!</span>';}
+    else txt+='<br>ไม่มีใครตอบแหวกคนเดียว — แพน้ำแข็งอยู่ที่เดิม';
+  }
+  if(st.phase==='reveal'&&st.target>WIN_TOKENS&&st.tieNote)txt+='<br>⚖️ เสมอกันที่ '+st.tieNote+' ตัว! เป้าหมายใหม่คือ '+st.target+' ตัว';
+  var delay=Math.min(total,20)*25+600;
+  clearTimeout(G.revealTimer);
+  G.revealTimer=setTimeout(safe(function(){
+    var w=grid.querySelector('.grp.maj');
+    if(w){w.classList.add('lit');sfx('score');}else sfx('none');
+    var od=grid.querySelector('.grp.lone');
+    if(od)setTimeout(safe(function(){od.classList.add('lit');sfx('lone');}),520);
+    sum.innerHTML=txt;sum.classList.add('show');
+    if(G.state&&G.state.phase==='over')setTimeout(safe(showWinner),1800);
+  }),delay);
+}
+function renderBottom(){
+  var st=G.state,bar=$('bottomBar'),h='',host=(G.isHost||G.mode==='solo');
+  if(st.phase==='reveal'){
+    h=host?'<button class="btn" id="btnNext" type="button">รอบต่อไป ➜</button>':'<div class="wait">⏳ รอโฮสต์กดไปรอบต่อไป...</div>';
+  }else if(st.phase==='answering'&&host){
+    var pend=0,mp=me();
+    for(var i=0;i<st.players.length;i++){var p=st.players[i];if((p.isBot||p.connected)&&!p.submitted)pend++;}
+    if(pend>0&&mp&&mp.submitted)h='<button class="btn ice sm" id="btnForce" type="button" style="margin-top:0">⏭️ เปิดคำตอบเลย (ข้าม '+pend+' คน)</button>';
+  }
+  bar.innerHTML=h;
+  var b1=$('btnNext'),b2=$('btnForce');
+  if(b1)b1.addEventListener('click',safe(function(){sfx('tap');nextRound();}));
+  if(b2)b2.addEventListener('click',safe(function(){sfx('tap');doReveal();}));
+}
+function onPhaseEnter(st){
+  if(st.phase==='answering'){G.localDeadline=Date.now()+ROUND_MS;$('answerInput').value='';sfx('tap');}
+  else if(st.phase==='reveal'||st.phase==='over'){clearInterval(G.answerRetry);sfx('reveal');}
+}
+function showWinner(){
+  var st=G.state;if(!st||!st.winnerId)return;
+  var w=byId(st.winnerId);
+  $('winArt').innerHTML=peng(w?w.col:SCARF[0],{crown:true,mood:'happy',cls:'flap'});
+  $('winName').textContent=(w?w.name:'-')+(w&&w.id===G.myId?' (คุณ!)':'');
+  $('winSub').textContent='เก็บปลาครบ '+(w?w.tokens:st.target)+' ตัว และไม่ได้ติดแพน้ำแข็ง!';
+  var arr=st.players.slice().sort(function(a,b){if(a.id===st.winnerId)return -1;if(b.id===st.winnerId)return 1;return b.tokens-a.tokens;}),h='';
+  for(var i=0;i<arr.length;i++){
+    h+='<div class="srow'+(i===0?' first':'')+'"><span class="rk">'+(i===0?'👑':(i+1))+'</span>'+peng(arr[i].col,{mood:arr[i].lone?'sad':'idle'})+
+       '<span>'+esc(arr[i].name)+(arr[i].lone?' 🚩':'')+(arr[i].isBot?' 🤖':'')+'</span><span class="sc">'+FISH+arr[i].tokens+'</span></div>';
+  }
+  $('standing').innerHTML=h;
+  $('btnAgain').style.display=(G.mode==='solo'||G.isHost)?'flex':'none';
+  show('s-win');renderTop();confetti();sfx('win');
+}
+function confetti(){
+  var box=$('confetti');box.innerHTML='';
+  var items=['🐟','❄️','🐟','✨','🐟','❄️'];
+  for(var i=0;i<60;i++){
+    var d=document.createElement('div');d.className='conf';
+    d.textContent=items[i%items.length];
+    d.style.left=(Math.random()*100)+'%';
+    d.style.fontSize=(14+Math.random()*14)+'px';
+    d.style.animationDuration=(2.4+Math.random()*2.4)+'s';
+    d.style.animationDelay=(Math.random()*1.4)+'s';
+    box.appendChild(d);
+  }
+  setTimeout(function(){try{box.innerHTML='';}catch(e){}},7500);
+}
+
+/* ================= 10. TICK (local only, never used for scoring) ================= */
+setInterval(safe(function(){
+  var st=G.state;
+  if(st&&st.phase==='answering'&&isShown('s-game')){
+    var left=Math.max(0,Math.ceil((G.localDeadline-Date.now())/1000)),c=$('timerChip');
+    c.textContent='⏱ '+left;
+    if(left<=10)c.classList.add('warn');else c.classList.remove('warn');
+  }
+  if(G.mode==='client'&&G.connected&&G.hostConn&&Date.now()-G.lastPingSent>3000){
+    G.lastPingSent=Date.now();safeSend(G.hostConn,{t:'ping',ts:Date.now()});
+  }
+  renderTop();
+}),500);
+
+/* ================= 11. UI WIRING ================= */
+function getName(){
+  var v=($('nameInput').value||'').trim();
+  if(!v)v=($('nameInput2').value||'').trim();
+  v=v.slice(0,12)||'ผู้เล่น';
+  try{localStorage.setItem('huddle_name',v);}catch(e){}
+  return v;
+}
+function wire(){
+  $('brandPg').innerHTML=peng(SCARF[0],{});
+  $('hero').innerHTML=heroSVG();
+  $('qPeek').innerHTML=peng(SCARF[1],{mood:'wink'});
+  var peeks=document.querySelectorAll('.peek'),i;
+  for(i=0;i<peeks.length;i++)peeks[i].innerHTML=peng(SCARF[(i*3+2)%SCARF.length],{mood:i%2?'wink':'happy'});
+
+  var backs=document.querySelectorAll('[data-back]');
+  for(i=0;i<backs.length;i++){(function(b){b.addEventListener('click',safe(function(){sfx('tap');show(b.getAttribute('data-back'));}));})(backs[i]);}
+  $('btnSoloMode').addEventListener('click',safe(function(){sfx('tap');getName();show('s-solo');}));
+  $('btnOnlineMode').addEventListener('click',safe(function(){sfx('tap');$('nameInput2').value=getName();show('s-online');}));
+  $('btnRules').addEventListener('click',safe(function(){sfx('tap');show('s-rules');}));
+  $('btnTips').addEventListener('click',safe(function(){sfx('tap');show('s-tips');}));
+
+  var seg=$('segCount'),html='',opts=[4,5,6,8,10,12,16,20],soloCount=6;
+  for(i=0;i<opts.length;i++)html+='<button type="button" data-c="'+opts[i]+'"'+(opts[i]===6?' class="on"':'')+'>'+opts[i]+' คน</button>';
+  seg.innerHTML=html;
+  seg.addEventListener('click',safe(function(e){
+    var t=e.target;if(!t||!t.getAttribute||!t.getAttribute('data-c'))return;
+    var bs=seg.querySelectorAll('button');for(var k=0;k<bs.length;k++)bs[k].classList.remove('on');
+    t.classList.add('on');soloCount=parseInt(t.getAttribute('data-c'),10)||6;
+    $('soloInfo').textContent='คุณ 1 คน + บอท '+(soloCount-1)+' ตัว';sfx('tap');
+  }));
+  $('segLevel').addEventListener('click',safe(function(e){
+    var t=e.target;if(!t||!t.getAttribute||t.getAttribute('data-lv')==null)return;
+    var bs=$('segLevel').querySelectorAll('button');for(var k=0;k<bs.length;k++)bs[k].classList.remove('on');
+    t.classList.add('on');G.botLevel=parseInt(t.getAttribute('data-lv'),10)||0;sfx('tap');
+  }));
+  $('btnSoloStart').addEventListener('click',safe(function(){
+    sfx('tap');
+    var name=getName();
+    destroyPeer();
+    G.mode='solo';G.isHost=true;G.code='';G.pidSeq=0;G.lastSeq=-1;
+    var hp=nextPlayer(name,false);G.myId=hp.id;
+    var ps=[hp],used={};used[name]=1;
+    for(var k=1;k<soloCount;k++){
+      var nm=BOT_NAMES[(k-1)%BOT_NAMES.length];
+      while(used[nm])nm=nm+'•';
+      used[nm]=1;ps.push(nextPlayer(nm,true));
+    }
+    G.state=newState(ps);startGame();
+  }));
+  $('btnCreate').addEventListener('click',safe(function(){
+    sfx('tap');
+    var n=($('nameInput2').value||'').trim().slice(0,12)||'โฮสต์';
+    try{localStorage.setItem('huddle_name',n);}catch(e){}
+    $('nameInput').value=n;G.lastSeq=-1;createRoom(n);
+  }));
+  $('btnJoin').addEventListener('click',safe(function(){
+    sfx('tap');
+    var code=($('roomInput').value||'').trim().toUpperCase(),n=($('nameInput2').value||'').trim().slice(0,12);
+    if(code.length!==5){toast('รหัสห้องต้องมี 5 ตัวอักษร');return;}
+    if(!n){toast('ใส่ชื่อก่อนนะ');$('nameInput2').focus();return;}
+    try{localStorage.setItem('huddle_name',n);}catch(e){}
+    $('nameInput').value=n;
+    G.lastSeq=-1;G.state=null;G.reconnectTries=0;G.code=code;
+    show('s-lobby');renderLobby();
+    $('lobbyList').innerHTML='';$('lobbyCount').textContent='กำลังเชื่อมต่อ...';
+    $('hostTools').style.display='none';$('guestWait').style.display='block';
+    joinRoom(code,n);
+  }));
+  $('roomInput').addEventListener('input',function(){this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);});
+  $('btnAddBot').addEventListener('click',safe(function(){
+    var st=G.state;if(!st||!G.isHost)return;
+    if(st.players.length>=MAX_P){toast('ห้องเต็มแล้ว');return;}
+    var nm=BOT_NAMES[st.players.length%BOT_NAMES.length],tries=0,exists=true;
+    while(exists&&tries<40){exists=false;for(var i=0;i<st.players.length;i++)if(st.players[i].name===nm)exists=true;if(exists)nm=nm+'•';tries++;}
+    st.players.push(nextPlayer(nm,true));sfx('join');bcast();render();
+  }));
+  $('btnDelBot').addEventListener('click',safe(function(){
+    var st=G.state;if(!st||!G.isHost)return;
+    for(var i=st.players.length-1;i>=0;i--)if(st.players[i].isBot){st.players.splice(i,1);break;}
+    sfx('tap');bcast();render();
+  }));
+  $('btnStartGame').addEventListener('click',safe(function(){sfx('tap');startGame();}));
+  $('btnLeaveLobby').addEventListener('click',safe(function(){sfx('tap');leaveAll();}));
+  function shareUrl(){return location.origin+location.pathname+'?room='+(G.code||'');}
+  $('btnCopy').addEventListener('click',safe(function(){copyText(shareUrl());}));
+  $('codeChip').addEventListener('click',safe(function(){copyText(shareUrl());}));
+  $('btnShare').addEventListener('click',safe(function(){
+    var url=shareUrl(),txt='มาเล่น Huddle Up! เบียดกันไว้! กัน รหัสห้อง '+G.code;
+    if(navigator.share){navigator.share({title:'Huddle Up! — เบียดกันไว้!',text:txt,url:url}).catch(function(){});}
+    else copyText(txt+' → '+url);
+  }));
+  $('btnSubmit').addEventListener('click',safe(doSubmitClick));
+  $('answerInput').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();safe(doSubmitClick)();}});
+  $('btnMask').addEventListener('click',safe(function(){
+    var el=$('answerInput');el.classList.toggle('masked');
+    $('btnMask').textContent=el.classList.contains('masked')?'🙈':'👁️';sfx('tap');
+  }));
+  $('btnAgain').addEventListener('click',safe(function(){
+    sfx('tap');
+    if(G.mode==='solo'||G.isHost){if(G.state){G.state.winnerId=null;G.state.phase='lobby';}startGame();}
+    else toast('รอโฮสต์เริ่มเกมใหม่');
+  }));
+  $('btnWinHome').addEventListener('click',safe(function(){sfx('tap');leaveAll();}));
+  $('btnHome').addEventListener('click',safe(function(){
+    sfx('tap');
+    if(G.state&&(G.state.phase==='answering'||G.state.phase==='reveal')&&!window.confirm('ออกจากเกมตอนนี้?'))return;
+    leaveAll();
+  }));
+  $('btnMusic').addEventListener('click',safe(function(){
+    AU.musicOn=!AU.musicOn;
+    if(AU.musicOn){AU.init();AU.resume();AU.startMusic();}else AU.stopMusic();
+    try{localStorage.setItem('huddle_music',AU.musicOn?'1':'0');}catch(e){}
+    syncAudioBtns();toast(AU.musicOn?'เปิดเพลงแล้ว 🎵':'ปิดเพลงแล้ว');
+  }));
+  $('btnSfx').addEventListener('click',safe(function(){
+    AU.sfxOn=!AU.sfxOn;AU.init();
+    try{localStorage.setItem('huddle_sfx',AU.sfxOn?'1':'0');}catch(e){}
+    syncAudioBtns();sfx('tap');toast(AU.sfxOn?'เปิดเสียงเอฟเฟกต์แล้ว 🔊':'ปิดเสียงเอฟเฟกต์แล้ว 🔇');
+  }));
+}
+function doSubmitClick(){
+  var st=G.state;if(!st||st.phase!=='answering')return;
+  var el=$('answerInput'),v=(el.value||'').trim();
+  if(!v){toast('พิมพ์คำตอบก่อนนะ');el.focus();return;}
+  if(G.mode==='client'){
+    if(!G.connected)toast('ยังไม่ได้เชื่อมต่อ — ระบบจะส่งให้อัตโนมัติเมื่อเชื่อมต่อใหม่');
+    clientSubmit(v);
+  }else submitAnswer(G.myId,v,st.round);
+  el.value='';el.blur();
+}
+function copyText(t){
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){toast('คัดลอกแล้ว!');},function(){fallbackCopy(t);});
+    else fallbackCopy(t);
+  }catch(e){fallbackCopy(t);}
+}
+function fallbackCopy(t){
+  try{var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('คัดลอกแล้ว!');}
+  catch(e){toast('คัดลอกไม่สำเร็จ: '+t);}
+}
+function leaveAll(){
+  clearTimeout(G.roundTimer);clearBotTimers();clearInterval(G.answerRetry);clearTimeout(G.revealTimer);
+  G.mode=null;destroyPeer();
+  G.isHost=false;G.state=null;G.code='';G.myId=null;G.lastSeq=-1;G.phaseKey='';G.revealKey='';
+  G.connected=false;G.pingMs=null;G.myAnswer='';G.myAnswerRound=-1;G.reconnectTries=0;
+  $('confetti').innerHTML='';$('lobbyCode').removeAttribute('data-c');
+  show('s-home');render();
+}
+
+/* ================= 12. SELF-TEST ================= */
+function selfTest(){
+  var log=[],ok=true,r,i;
+  function P(id,ans){return {id:id,name:id,submitted:true,answer:ans};}
+  function chk(label,cond){log.push((cond?'PASS ':'FAIL ')+label);if(!cond)ok=false;}
+  r=computeResult([P('a','หมา'),P('b','หมา'),P('c','แมว'),P('d','หมา')]);chk('majority + one odd',r.majorityKey===norm('หมา')&&r.loneTo==='c');
+  r=computeResult([P('a','หมา'),P('b','หมา'),P('c','แมว'),P('d','ปลา')]);chk('two singles -> no floe',r.majorityKey===norm('หมา')&&r.loneTo===null);
+  r=computeResult([P('a','หมา'),P('b','หมา'),P('c','แมว'),P('d','แมว')]);chk('even split -> no majority',r.noMajority&&r.loneTo===null);
+  r=computeResult([P('a','หมา '),P('b','หมา'),P('c','แมว'),P('d','ปลา')]);chk('normalise spaces',r.groups[0].count===2);
+  r=computeResult([P('a','๗'),P('b','7'),P('c','3'),P('d','7')]);chk('thai digits',r.groups[0].count===3&&r.loneTo==='c');
+  r=computeResult([P('a','1'),P('b','2'),P('c','3'),P('d','4')]);chk('all unique -> nothing',r.noMajority&&r.loneTo===null);
+  var many=[];for(i=0;i<20;i++)many.push(P('p'+i,i<12?'เอ':(i===19?'ซี':'บี')));
+  r=computeResult(many);chk('20 players',r.majorityKey===norm('เอ')&&r.loneTo==='p19');
+  chk('question bank >= 300',QBANK.length>=300);
+  chk('no duplicate questions',(function(){var s={},d=0;for(i=0;i<QBANK.length;i++){if(s[QBANK[i].q])d++;s[QBANK[i].q]=1;}return d===0;})());
+  try{console.log('Huddle Up self-test: '+(ok?'ALL PASS':'HAS FAILURE')+' ('+QBANK.length+' questions)\n'+log.join('\n'));}catch(e){}
+  if(!ok)window.__gameErr('Self-test failed — see console');
+}
+
+/* ================= 13. BOOT ================= */
+function boot(){
+  wire();
+  var nm='';try{nm=localStorage.getItem('huddle_name')||'';}catch(e){}
+  $('nameInput').value=nm;$('nameInput2').value=nm;
+  try{
+    var mu=localStorage.getItem('huddle_music'),sf=localStorage.getItem('huddle_sfx');
+    AU.musicOn=(mu===null?true:mu==='1');AU.sfxOn=(sf===null?true:sf==='1');
+  }catch(e){}
+  syncAudioBtns();
+  var m=/[?&]room=([A-Za-z0-9]{5})/.exec(location.search||'');
+  if(m){$('roomInput').value=m[1].toUpperCase();show('s-online');toast('พบรหัสห้อง '+m[1].toUpperCase()+' — ใส่ชื่อแล้วกดเข้าร่วม',3600);}
+  if(window.__peerCdnFail)$('netHint').textContent='⚠️ จะใช้ลิงก์สำรองสำหรับระบบออนไลน์';
+  var unlock=function(){
+    document.removeEventListener('pointerdown',unlock);document.removeEventListener('keydown',unlock);
+    try{AU.init();AU.resume();if(AU.musicOn)AU.startMusic();}catch(e){}
+  };
+  document.addEventListener('pointerdown',unlock);document.addEventListener('keydown',unlock);
+  window.addEventListener('beforeunload',function(){try{destroyPeer();}catch(e){}});
+  selfTest();render();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',safe(boot));
+else safe(boot)();
+
+})();
+</script>
+</body>
+</html>
